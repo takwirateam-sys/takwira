@@ -9,6 +9,7 @@ import MatchInstructionsSection from "@/features/matches/components/details/Matc
 import MatchParticipantsSection from "@/features/matches/components/details/MatchParticipantsSection";
 import { mockMatchDetails } from "@/features/matches/data/mockMatchDetails";
 import { colors } from "@/theme";
+import { router } from "expo-router";
 interface MatchDetailsScreenProps {
   matchId: string;
 }
@@ -35,7 +36,10 @@ export default function MatchDetailsScreen({
           <MatchDetailsFooter
             match={match}
             onReserve={() => {
-              // Réservation à implémenter ultérieurement
+              router.push({
+                pathname: "/matches/[id]/reservation-confirmed",
+                params: { id: match.id },
+              });
             }}
           />
         ) : undefined

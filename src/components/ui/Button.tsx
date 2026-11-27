@@ -13,6 +13,7 @@ interface ButtonProps extends Omit<PressableProps, "children" | "disabled"> {
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
+  icon?: ReactNode;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
@@ -49,6 +50,7 @@ export default function Button({
   disabled = false,
   loading = false,
   fullWidth = false,
+  icon,
   ...pressableProps
 }: ButtonProps) {
   const isDisabled = disabled || loading;
@@ -73,6 +75,8 @@ export default function Button({
       {loading && (
         <ActivityIndicator size="small" color={indicatorColors[variant]} />
       )}
+
+      {icon}
 
       <Text
         className={`

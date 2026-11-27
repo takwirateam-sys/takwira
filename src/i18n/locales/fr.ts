@@ -141,6 +141,26 @@ const fr = {
       reserve: "Réserver ma place",
     },
   },
+  reservations: {
+    confirmedTitle: "Réservation confirmée !",
+    confirmedDescription: "Ta place est réservée. Prépare-toi pour le match !",
+    confirmed: "Confirmée",
+    ticketTitle: "Mon billet de réservation",
+    duration: "Durée",
+    payment: "Mode de paiement",
+    scanTicket: "Présente ce QR Code",
+    qrDescription: "Garde ton billet pour accéder au terrain.",
+    viewMyMatches: "Voir mon match dans Mes matchs",
+    addToCalendar: "Ajouter au calendrier",
+    backToHome: "Retour à l'accueil",
+    backToMatches: "Voir les matchs",
+    holder: "Joueur titulaire",
+    scheduledEnd: "Fin programmée",
+    pricePerPlayer: "Tarif par joueur",
+    accessPass: "Pass d'accès terrain",
+    accessInstructions:
+      "Présente ce code ou ton nom à l'accueil du complexe pour accéder au terrain.",
+  },
 };
 
 export default fr;

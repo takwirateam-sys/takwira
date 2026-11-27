@@ -136,6 +136,26 @@ const arTN = {
       paymentOnSite: "الخلاص في الملعب",
     },
   },
+  reservations: {
+    confirmedTitle: "الحجز تأكّد!",
+    confirmedDescription: "بلاصتك محجوزة. حضّر روحك للماتش!",
+    confirmed: "مؤكّد",
+    ticketTitle: "تذكرة الحجز متاعي",
+    duration: "المدة",
+    payment: "طريقة الخلاص",
+    scanTicket: "ورّي رمز QR هذا",
+    qrDescription: "احتفظ بالتذكرة للدخول للملعب.",
+    viewMyMatches: "شوف الماتش متاعي في ماتشاتي",
+    addToCalendar: "زيد للتقويم",
+    backToHome: "الرجوع للرئيسية",
+    backToMatches: "شوف الماتشات",
+    holder: "اللاعب صاحب الحجز",
+    scheduledEnd: "وقت نهاية الماتش",
+    pricePerPlayer: "السعر لكل لاعب",
+    accessPass: "تذكرة الدخول للملعب",
+    accessInstructions:
+      "ورّي رمز QR هذا ولا اسمك في الاستقبال باش تدخل للملعب.",
+  },
 };
 
 export default arTN;
