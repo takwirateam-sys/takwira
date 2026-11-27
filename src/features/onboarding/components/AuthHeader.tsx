@@ -14,7 +14,7 @@ export default function AuthHeader() {
     <AppRow align="center" justify="space-between" gap={8}>
       <AppRow align="center" gap={10}>
         <Image
-          source={require("../../../assets/images/takwira-logo.png")}
+          source={require("@/assets/images/takwira-logo.png")}
           style={{
             width: 48,
             height: 48,

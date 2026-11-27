@@ -22,7 +22,7 @@ export default function HeroSection() {
       }}
     >
       <Image
-        source={require("../../../assets/images/takwira-hero-football.png")}
+        source={require("@/assets/images/takwira-hero-football.png")}
         resizeMode="contain"
         style={{
           width: imageWidth,

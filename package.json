@@ -52,5 +52,8 @@
     "web": "expo start --web",
     "lint": "expo lint"
   },
+  "engines": {
+    "node": ">= 24.22.3"
+  },
   "private": true
 }
