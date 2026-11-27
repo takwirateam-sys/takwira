@@ -55,6 +55,7 @@ export default function RootLayout() {
           <View className="flex-1 bg-[#F8F9F7]">
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="matches/[id]" />
               <Stack.Screen name="verify-phone" />
             </Stack>
           </View>

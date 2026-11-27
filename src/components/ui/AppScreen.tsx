@@ -14,6 +14,7 @@ interface AppScreenProps {
   header?: ReactNode;
   headerBackgroundColor?: string;
   headerContainerStyle?: StyleProp<ViewStyle>;
+  footer?: ReactNode;
   scrollable?: boolean;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
@@ -31,6 +32,7 @@ export default function AppScreen({
   style,
   contentContainerStyle,
   backgroundColor = colors.background.DEFAULT,
+  footer,
 }: AppScreenProps) {
   return (
     <View style={{ flex: 1 }}>
@@ -74,6 +76,7 @@ export default function AppScreen({
         ) : (
           children
         )}
+        {footer && <View>{footer}</View>}
       </SafeAreaView>
     </View>
   );

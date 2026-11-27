@@ -108,6 +108,33 @@ const arTN = {
     errorTitle: "ما نجّمنّاش نحمّلو الماتشات",
     errorDescription: "صار مشكل. تثبّت من الاتصال بالإنترنت وعاود جرّب.",
     retry: "عاود جرّب",
+    details: {
+      notFound: "الماتش موش موجود",
+      notFoundDescription: "الماتش هذا موش موجود ولا ما عادش متوفر.",
+
+      date: "التاريخ",
+      time: "التوقيت",
+      format: "نوع الماتش",
+      price: "السعر / لاعب",
+      players: "لاعبين",
+      spotsLeft: "بلايص متبقية",
+      participants: "اللاعبين",
+
+      instructions: "تعليمات الماتش",
+      equipmentTitle: "المعدات",
+      equipmentDescription: "جيب معاك معدات كرة القدم متاعك.",
+      facilitiesTitle: "التجهيزات المتوفرة",
+      facilitiesDescription: "فما دوشات وغرف تبديل ملابس في الملعب.",
+      arrivalTitle: "وقت الوصول",
+      arrivalDescription: "الرجاء الوصول قبل الماتش بـ 15 دقيقة.",
+
+      pricePerPlayer: "السعر لكل لاعب",
+      matchFull: "الماتش معبّي",
+      reserve: "احجز بلاصتي",
+      headerTitle: "تفاصيل الماتش",
+      viewMap: "شوف الخريطة",
+      paymentOnSite: "الخلاص في الملعب",
+    },
   },
 };
 

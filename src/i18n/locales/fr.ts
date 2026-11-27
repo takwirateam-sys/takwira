@@ -113,6 +113,33 @@ const fr = {
     errorDescription:
       "Une erreur est survenue. Vérifie ta connexion et réessaie.",
     retry: "Réessayer",
+    details: {
+      notFound: "Match introuvable",
+      notFoundDescription: "Ce match n'existe pas ou n'est plus disponible.",
+      headerTitle: "Détails du match",
+      date: "Date",
+      time: "Horaire",
+      format: "Format",
+      price: "Prix / joueur",
+      players: "joueurs",
+      spotsLeft: "places restantes",
+      participants: "Participants",
+      viewMap: "Voir la carte",
+      paymentOnSite: "Règlement sur place",
+
+      instructions: "Consignes du match",
+      equipmentTitle: "Équipement",
+      equipmentDescription: "Prévoyez votre équipement de football.",
+      facilitiesTitle: "Équipements disponibles",
+      facilitiesDescription:
+        "Vestiaires et installations disponibles sur place.",
+      arrivalTitle: "Heure d'arrivée",
+      arrivalDescription: "Merci d'arriver 15 minutes avant le début du match.",
+
+      pricePerPlayer: "Prix par joueur",
+      matchFull: "Match complet",
+      reserve: "Réserver ma place",
+    },
   },
 };
 

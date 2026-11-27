@@ -107,7 +107,12 @@ export default function HomeScreen() {
             hasError={hasError}
             onRetry={handleRetry}
             onSeeAll={() => router.push("/(tabs)/matches")}
-            onMatchPress={() => router.push("/(tabs)/matches")}
+            onMatchPress={(matchId) =>
+              router.push({
+                pathname: "/matches/[id]",
+                params: { id: matchId },
+              })
+            }
           />
         </View>
       </View>
