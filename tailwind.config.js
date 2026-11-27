@@ -3,6 +3,7 @@ module.exports = {
   content: [
     "./src/app/**/*.{js,jsx,ts,tsx}",
     "./src/components/**/*.{js,jsx,ts,tsx}",
+    "./src/features/**/*.{js,jsx,ts,tsx}",
     "./src/hooks/**/*.{js,jsx,ts,tsx}",
     "./src/theme/**/*.{js,jsx,ts,tsx}",
   ],

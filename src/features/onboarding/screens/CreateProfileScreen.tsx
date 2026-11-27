@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { AppScreen, AppText, Button, Input } from "@/components/ui";
 import AuthStepHeader from "@/features/onboarding/components/AuthStepHeader";
 import PositionSelector from "@/features/onboarding/components/PositionSelector";
 import ProfilePhotoPicker from "@/features/onboarding/components/ProfilePhotoPicker";
 import SkillLevelSelector from "@/features/onboarding/components/SkillLevelSelector";
-import { AppScreen, AppText, Button, Input } from "@/components/ui";
 import { colors } from "@/theme";
 
 type Position = "goalkeeper" | "defender" | "midfielder" | "attacker";
@@ -22,8 +22,6 @@ export default function CreateProfileScreen() {
   const [position, setPosition] = useState<Position | null>(null);
   const [skillLevel, setSkillLevel] = useState<SkillLevel | null>(null);
 
-  const isFormValid =
-    fullName.trim().length >= 2 && position !== null && skillLevel !== null;
   const [errors, setErrors] = useState({
     fullName: "",
     position: "",
@@ -32,11 +30,17 @@ export default function CreateProfileScreen() {
 
   const [loading, setLoading] = useState(false);
 
+  const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
+
+  const isFormValid =
+    nameParts.length >= 2 && position !== null && skillLevel !== null;
+
   function handleCreateProfile() {
     const name = fullName.trim();
+    const parts = name.split(/\s+/).filter(Boolean);
 
     const nextErrors = {
-      fullName: name.length < 2 ? t("profile.fullNameRequired") : "",
+      fullName: parts.length < 2 ? t("profile.fullNameRequired") : "",
       position: position ? "" : t("profile.positionRequired"),
       skillLevel: skillLevel ? "" : t("profile.skillLevelRequired"),
     };
@@ -45,13 +49,14 @@ export default function CreateProfileScreen() {
 
     const hasErrors = Object.values(nextErrors).some(Boolean);
 
-    if (hasErrors) return;
+    if (hasErrors || loading) return;
 
-    // Création réelle du profil à connecter au backend ultérieurement.
+    // Temporaire : sera remplacé par l'appel à l'API NestJS.
     setLoading(true);
 
     setTimeout(() => {
       setLoading(false);
+
       console.log("Profile ready:", {
         fullName: name,
         photoUri,
@@ -91,6 +96,7 @@ export default function CreateProfileScreen() {
             value={fullName}
             onChangeText={(value) => {
               setFullName(value);
+
               if (errors.fullName) {
                 setErrors((previous) => ({
                   ...previous,
@@ -101,7 +107,10 @@ export default function CreateProfileScreen() {
             placeholder={t("profile.fullNamePlaceholder")}
             autoCapitalize="words"
             returnKeyType="done"
-            style={{ fontSize: 14, lineHeight: 20 }}
+            style={{
+              fontSize: 14,
+              lineHeight: 20,
+            }}
             leftElement={
               <Ionicons
                 name="person-outline"
@@ -118,9 +127,13 @@ export default function CreateProfileScreen() {
             value={position}
             onChange={(value) => {
               setPosition(value);
-              setErrors((previous) => ({ ...previous, position: "" }));
+              setErrors((previous) => ({
+                ...previous,
+                position: "",
+              }));
             }}
           />
+
           {errors.position ? (
             <AppText variant="body-sm" color={colors.status.error}>
               {errors.position}
@@ -133,9 +146,13 @@ export default function CreateProfileScreen() {
             value={skillLevel}
             onChange={(value) => {
               setSkillLevel(value);
-              setErrors((previous) => ({ ...previous, skillLevel: "" }));
+              setErrors((previous) => ({
+                ...previous,
+                skillLevel: "",
+              }));
             }}
           />
+
           {errors.skillLevel ? (
             <AppText variant="body-sm" color={colors.status.error}>
               {errors.skillLevel}
