@@ -9,9 +9,13 @@ import { colors, spacing } from "@/theme";
 
 interface AuthStepHeaderProps {
   step: 1 | 2 | 3;
+  hideProgress?: boolean;
 }
 
-export default function AuthStepHeader({ step }: AuthStepHeaderProps) {
+export default function AuthStepHeader({
+  step,
+  hideProgress = false,
+}: AuthStepHeaderProps) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const rtl = isRTL(i18n.resolvedLanguage || i18n.language);
@@ -33,22 +37,24 @@ export default function AuthStepHeader({ step }: AuthStepHeaderProps) {
         </View>
       </Pressable>
 
-      <AppRow align="center" gap={spacing.s3}>
-        <AppText variant="label-md" color={colors.primary.DEFAULT}>
-          {step}/3
-        </AppText>
+      {!hideProgress && (
+        <AppRow align="center" gap={spacing.s3}>
+          <AppText variant="label-md" color={colors.primary.DEFAULT}>
+            {step}/3
+          </AppText>
 
-        <View className="flex-row gap-1.5">
-          {[1, 2, 3].map((item) => (
-            <View
-              key={item}
-              className={`h-1.5 w-6 rounded-full ${
-                item <= step ? "bg-secondary" : "bg-border"
-              }`}
-            />
-          ))}
-        </View>
-      </AppRow>
+          <View className="flex-row gap-1.5">
+            {[1, 2, 3].map((item) => (
+              <View
+                key={item}
+                className={`h-1.5 w-6 rounded-full ${
+                  item <= step ? "bg-secondary" : "bg-border"
+                }`}
+              />
+            ))}
+          </View>
+        </AppRow>
+      )}
     </AppRow>
   );
 }

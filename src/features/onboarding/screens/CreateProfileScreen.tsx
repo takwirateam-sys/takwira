@@ -3,24 +3,38 @@ import AuthStepHeader from "@/features/onboarding/components/AuthStepHeader";
 import PositionSelector from "@/features/onboarding/components/PositionSelector";
 import ProfilePhotoPicker from "@/features/onboarding/components/ProfilePhotoPicker";
 import SkillLevelSelector from "@/features/onboarding/components/SkillLevelSelector";
+import { mockPlayerProfile } from "@/features/profile/data/mockPlayerProfile";
+import type {
+  PlayerPosition,
+  PlayerSkillLevel,
+} from "@/features/profile/player-profile.types";
 import { colors } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-type Position = "goalkeeper" | "defender" | "midfielder" | "attacker";
-
-type SkillLevel = "beginner" | "intermediate" | "advanced" | "competitive";
-
 export default function CreateProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [fullName, setFullName] = useState("");
-  const [position, setPosition] = useState<Position | null>(null);
-  const [skillLevel, setSkillLevel] = useState<SkillLevel | null>(null);
+  const { mode, photoUri: currentPhotoUri } = useLocalSearchParams<{
+    mode?: string;
+    photoUri?: string;
+  }>();
+  const isEditing = mode === "edit";
+  const [photoUri, setPhotoUri] = useState<string | null>(
+    isEditing ? (currentPhotoUri ?? mockPlayerProfile.photoUri) || null : null,
+  );
+  const [fullName, setFullName] = useState(
+    isEditing ? mockPlayerProfile.fullName : "",
+  );
+  const [position, setPosition] = useState<PlayerPosition | null>(
+    isEditing ? mockPlayerProfile.position : null,
+  );
+  const [skillLevel, setSkillLevel] = useState<PlayerSkillLevel | null>(
+    isEditing ? mockPlayerProfile.skillLevel : null,
+  );
 
   const [errors, setErrors] = useState({
     fullName: "",
@@ -75,20 +89,30 @@ export default function CreateProfileScreen() {
       scrollable
     >
       <View className="flex-1 px-5 pt-1 pb-8">
-        <AuthStepHeader step={3} />
+        <AuthStepHeader step={3} hideProgress={isEditing} />
 
         <View className="mt-6 gap-2">
           <AppText variant="headline-lg">
-            {t("auth.createProfileTitle")}
+            {t(
+              isEditing ? "profile.editProfileTitle" : "auth.createProfileTitle",
+            )}
           </AppText>
 
           <AppText variant="body-md" color={colors.text.secondary}>
-            {t("auth.createProfileDescription")}
+            {t(
+              isEditing
+                ? "profile.editProfileDescription"
+                : "auth.createProfileDescription",
+            )}
           </AppText>
         </View>
 
         <View className="mt-8">
-          <ProfilePhotoPicker value={photoUri} onChange={setPhotoUri} />
+          <ProfilePhotoPicker
+            value={photoUri}
+            onChange={setPhotoUri}
+            isEditing={isEditing}
+          />
         </View>
 
         <View className="mt-8 gap-2">
@@ -166,11 +190,16 @@ export default function CreateProfileScreen() {
           <Button
             fullWidth
             loading={loading}
-            disabled={!isFormValid || loading}
-            onPress={handleCreateProfile}
+            disabled={isEditing || !isFormValid || loading}
+            onPress={isEditing ? undefined : handleCreateProfile}
           >
-            {t("profile.createProfile")}
+            {t(isEditing ? "profile.saveProfile" : "profile.createProfile")}
           </Button>
+          {isEditing && (
+            <AppText variant="body-sm" color={colors.text.secondary}>
+              {t("profile.saveUnavailable")}
+            </AppText>
+          )}
         </View>
       </View>
     </AppScreen>

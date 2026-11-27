@@ -1,9 +1,3 @@
-import { AppScreen, AppText } from "@/components/ui";
+import ProfileScreen from "@/features/profile/screens/ProfileScreen";
 
-export default function ProfileScreen() {
-  return (
-    <AppScreen>
-      <AppText variant="heading-lg">Profil Takwira</AppText>
-    </AppScreen>
-  );
-}
+export default ProfileScreen;

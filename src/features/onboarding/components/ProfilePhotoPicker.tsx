@@ -10,11 +10,13 @@ import { colors } from "@/theme";
 interface ProfilePhotoPickerProps {
   value?: string | null;
   onChange: (uri: string | null) => void;
+  isEditing?: boolean;
 }
 
 export default function ProfilePhotoPicker({
   value,
   onChange,
+  isEditing = false,
 }: ProfilePhotoPickerProps) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,9 @@ export default function ProfilePhotoPicker({
         onPress={pickImage}
         disabled={loading}
         accessibilityRole="button"
-        accessibilityLabel={t("profile.addPhoto")}
+        accessibilityLabel={t(
+          isEditing ? "profile.changePhoto" : "profile.addPhoto",
+        )}
         className="h-[116px] w-[116px] items-center justify-center rounded-full border-2 border-dashed"
         style={{
           backgroundColor: colors.background.surface,
@@ -92,7 +96,7 @@ export default function ProfilePhotoPicker({
       </Pressable>
 
       <AppText variant="body-sm" color={colors.text.secondary}>
-        {t("profile.photoHint")}
+        {t(isEditing ? "profile.editPhotoHint" : "profile.photoHint")}
       </AppText>
     </View>
   );

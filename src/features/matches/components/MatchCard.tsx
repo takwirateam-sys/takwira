@@ -6,15 +6,24 @@ import { AppRow, AppText, Card } from "@/components/ui";
 import type { Match } from "@/features/matches/types/match.types";
 import { colors, spacing } from "@/theme";
 
+type MatchCardMode = "available" | "upcoming" | "history";
+
 interface MatchCardProps {
   match: Match;
   onPress?: (match: Match) => void;
+  mode?: MatchCardMode;
 }
 
-export default function MatchCard({ match, onPress }: MatchCardProps) {
+export default function MatchCard({
+  match,
+  onPress,
+  mode = "available",
+}: MatchCardProps) {
   const { t } = useTranslation();
 
   const isFull = match.status === "full";
+  const isUpcoming = mode === "upcoming";
+  const isHistory = mode === "history";
   const progress = Math.min((match.players / match.capacity) * 100, 100);
 
   const actionLabels = {
@@ -31,9 +40,125 @@ export default function MatchCard({ match, onPress }: MatchCardProps) {
 
   const action = match.action ?? "reserve";
 
+  // Historical card — neutral design
+  if (isHistory) {
+    return (
+      <Card variant="elevated" padding="md" className={`gap-${spacing.s4}`}>
+        <AppRow justify="space-between" align="center" gap={spacing.s3}>
+          <AppRow className="flex-1" align="center" gap={spacing.s3}>
+            <View
+              className="h-16 w-16 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: colors.background.subtle }}
+            >
+              <Ionicons
+                name="football-outline"
+                size={27}
+                color={colors.text.secondary}
+              />
+            </View>
+
+            <View className="flex-1 gap-1">
+              <AppText variant="label-lg" color={colors.text.primary}>
+                {match.title}
+              </AppText>
+
+              <AppRow gap={spacing.s1}>
+                <Ionicons
+                  name="location-outline"
+                  size={16}
+                  color={colors.text.secondary}
+                />
+                <AppText variant="body-sm" color={colors.text.secondary}>
+                  {match.venue}, {match.location}
+                </AppText>
+              </AppRow>
+            </View>
+          </AppRow>
+
+          <View style={{ alignItems: "flex-end", gap: spacing.s2 }}>
+            <View
+              className="flex-row items-center rounded-full px-3 py-1.5"
+              style={{
+                gap: spacing.s2,
+                backgroundColor: colors.background.subtle,
+              }}
+            >
+              <View
+                className="rounded-full"
+                style={{
+                  height: 8,
+                  width: 8,
+                  backgroundColor: colors.text.secondary,
+                }}
+              />
+              <AppText variant="label-md" color={colors.text.primary}>
+                {t("matches.completed")}
+              </AppText>
+            </View>
+
+            <AppRow align="center" gap={1}>
+              <AppText variant="headline-sm" color={colors.text.primary}>
+                {match.price} DT
+              </AppText>
+              <AppText variant="body-sm" color={colors.text.secondary}>
+                {t("matches.paid")}
+              </AppText>
+            </AppRow>
+          </View>
+        </AppRow>
+
+        <AppRow
+          className="rounded-xl px-3 py-3"
+          style={{ backgroundColor: colors.background.subtle }}
+          justify="space-between"
+          align="center"
+          gap={spacing.s2}
+        >
+          <AppRow align="center" gap={spacing.s3}>
+            <Ionicons
+              name="calendar-outline"
+              size={19}
+              color={colors.text.secondary}
+            />
+            <AppText variant="label-md" color={colors.text.primary}>
+              {match.dateLabel} · {match.time}
+            </AppText>
+          </AppRow>
+
+          <AppText variant="body-sm" color={colors.text.secondary}>
+            {match.duration}
+          </AppText>
+        </AppRow>
+
+        <View
+          style={{ height: 1, backgroundColor: colors.background.subtle }}
+        />
+
+        <AppRow justify="space-between" align="center" gap={spacing.s2}>
+          <AppRow className="flex-1" align="center" gap={spacing.s3}>
+            <View
+              className="h-9 w-9 items-center justify-center rounded-full"
+              style={{ backgroundColor: colors.background.subtle }}
+            >
+              <Ionicons
+                name="person-outline"
+                size={17}
+                color={colors.text.secondary}
+              />
+            </View>
+
+            <AppText variant="label-md" color={colors.text.primary}>
+              {match.organizer}
+            </AppText>
+          </AppRow>
+        </AppRow>
+      </Card>
+    );
+  }
+
+  // Available and upcoming cards — existing design
   return (
     <Card variant="elevated" padding="md" className="gap-4">
-      {/* Match information */}
       <AppRow justify="space-between" align="flex-start" gap={spacing.s3}>
         <AppRow className="flex-1" align="center" gap={spacing.s3}>
           <View className="h-12 w-12 items-center justify-center rounded-2xl bg-background">
@@ -93,7 +218,6 @@ export default function MatchCard({ match, onPress }: MatchCardProps) {
         </AppText>
       </AppRow>
 
-      {/* Players progress */}
       <View className="gap-2">
         <AppRow justify="space-between">
           <AppRow gap={spacing.s4}>
@@ -131,7 +255,6 @@ export default function MatchCard({ match, onPress }: MatchCardProps) {
         </View>
       </View>
 
-      {/* Organizer and action */}
       <AppRow justify="space-between" gap={spacing.s2}>
         <AppRow className="flex-1" gap={spacing.s5}>
           <View className="h-8 w-8 items-center justify-center rounded-full bg-background">
@@ -151,19 +274,25 @@ export default function MatchCard({ match, onPress }: MatchCardProps) {
           onPress={() => onPress?.(match)}
           disabled={!onPress}
           className={`flex-row items-center gap-2 rounded-full px-4 py-3 ${
-            isFull ? "bg-background-subtle" : "bg-primary"
+            isUpcoming || !isFull ? "bg-primary" : "bg-background-subtle"
           }`}
         >
           <Ionicons
-            name={actionIcons[action]}
+            name={isUpcoming ? "ticket-outline" : actionIcons[action]}
             size={16}
-            color={isFull ? colors.status.error : colors.text.inverse}
+            color={
+              isFull && !isUpcoming ? colors.status.error : colors.text.inverse
+            }
           />
           <AppText
             variant="label-md"
-            color={isFull ? colors.primary.DEFAULT : colors.text.inverse}
+            color={
+              isFull && !isUpcoming
+                ? colors.primary.DEFAULT
+                : colors.text.inverse
+            }
           >
-            {t(actionLabels[action])}
+            {isUpcoming ? t("matches.viewTicket") : t(actionLabels[action])}
           </AppText>
         </Pressable>
       </AppRow>
