@@ -8,7 +8,7 @@ import {
     isRTL,
     type WritingDirection,
 } from "@/i18n/direction";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -61,7 +61,9 @@ export default function Input({
           opacity: editable ? 1 : 0.6,
         }}
       >
-        {leftElement && <View style={{ marginEnd: 12 }}>{leftElement}</View>}
+        {leftElement && (
+          <View style={{ marginEnd: spacing.s9 }}>{leftElement}</View>
+        )}
 
         <TextInput
           {...textInputProps}
@@ -94,7 +96,7 @@ export default function Input({
         />
 
         {rightElement && (
-          <View style={{ marginStart: 12 }}>{rightElement}</View>
+          <View style={{ marginStart: spacing.s9 }}>{rightElement}</View>
         )}
       </View>
 

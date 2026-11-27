@@ -1,7 +1,7 @@
 import AuthStepHeader from "@/features/onboarding/components/AuthStepHeader";
 import { AppScreen, AppText } from "@/components/ui";
 import { OtpCodeInput } from "@/features/onboarding/components/OtpCodeInput";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,16 +35,16 @@ export default function VerifyPhoneScreen() {
       backgroundColor={colors.background.DEFAULT}
       header={<AuthStepHeader step={2} />}
       headerContainerStyle={{
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 8,
+        paddingHorizontal: spacing.s12,
+        paddingTop: spacing.s9,
+        paddingBottom: spacing.s7,
       }}
       contentContainerStyle={{
         flex: 1,
-        gap: 28,
-        paddingHorizontal: 20,
-        paddingTop: 32,
-        paddingBottom: 20,
+        gap: spacing.s14,
+        paddingHorizontal: spacing.s12,
+        paddingTop: spacing.s15,
+        paddingBottom: spacing.s12,
       }}
     >
       <View className="gap-2">

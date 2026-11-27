@@ -1,14 +1,14 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-
 import { AppScreen, AppText, Button, Input } from "@/components/ui";
 import AuthStepHeader from "@/features/onboarding/components/AuthStepHeader";
 import PositionSelector from "@/features/onboarding/components/PositionSelector";
 import ProfilePhotoPicker from "@/features/onboarding/components/ProfilePhotoPicker";
 import SkillLevelSelector from "@/features/onboarding/components/SkillLevelSelector";
 import { colors } from "@/theme";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 
 type Position = "goalkeeper" | "defender" | "midfielder" | "attacker";
 
@@ -16,7 +16,7 @@ type SkillLevel = "beginner" | "intermediate" | "advanced" | "competitive";
 
 export default function CreateProfileScreen() {
   const { t } = useTranslation();
-
+  const router = useRouter();
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [position, setPosition] = useState<Position | null>(null);
@@ -63,6 +63,8 @@ export default function CreateProfileScreen() {
         position,
         skillLevel,
       });
+
+      router.push("/(tabs)/home");
     }, 500);
   }
 

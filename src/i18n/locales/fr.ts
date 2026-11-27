@@ -1,6 +1,11 @@
 const fr = {
   common: {
     back: "Retour",
+    tabs: {
+      home: "Accueil",
+      matches: "Matchs",
+      profile: "Profil",
+    },
   },
   auth: {
     title: "Trouve ton prochain match",
@@ -31,10 +36,30 @@ const fr = {
       "Présente-toi aux autres joueurs et trouve tes prochains partenaires.",
   },
   home: {
-    matchesTonight: "12 matchs ce soir",
-    activePlayers: "+48 joueurs actifs",
+    greeting: "Bienvenue sur",
+    title: "Prêt pour ton prochain match ?",
+    subtitle: "Trouve des joueurs et joue près de chez toi.",
+    openProfile: "Ouvrir mon profil",
+    upcomingMatch: "PROCHAIN MATCH",
+    noUpcomingMatch: "Pas encore de match prévu",
+    findMatchDescription:
+      "Découvre les matchs disponibles et rejoins une équipe.",
+    discoverMatches: "Trouver un match",
+    discoverTitle: "Explorer les créneaux",
+    seeAll: "Voir tout",
+    filters: {
+      all: "Tous",
+      today: "Aujourd'hui",
+      tomorrow: "Demain",
+    },
+    playersCount: "{{players}}/{{capacity}} joueurs",
+    activePlayers: "Des joueurs t'attendent",
     matchFormats: "5v5 · 7v7 · 11v11",
+    matchesTonight: "12 matchs ce soir",
     matchCount: "{{count}} matchs",
+    playerGreeting: "Bonjour, {{name}} 👋",
+    defaultGreeting: "Bonjour 👋",
+    live: "En direct",
   },
   profile: {
     addPhoto: "Ajouter une photo",
@@ -69,6 +94,25 @@ const fr = {
     fullNameRequired: "Ton prénom et ton nom sont obligatoires.",
     positionRequired: "Choisis ton poste préféré.",
     skillLevelRequired: "Choisis ton niveau de jeu.",
+  },
+  matches: {
+    perPlayer: "/joueur",
+    availablePlayers: "{{players}}/{{capacity}} joueurs",
+    fullPlayers: "{{players}}/{{capacity}} joueurs (Complet)",
+    reserve: "Réserver",
+    join: "Rejoindre",
+    waitlist: "Attente",
+    availableTitle: "Matchs disponibles",
+    slotsCount: "{{count}} créneaux",
+    viewMap: "Carte",
+
+    emptyTitle: "Aucun match disponible",
+    emptyDescription:
+      "Aucun match ne correspond à tes critères pour le moment.",
+    errorTitle: "Impossible de charger les matchs",
+    errorDescription:
+      "Une erreur est survenue. Vérifie ta connexion et réessaie.",
+    retry: "Réessayer",
   },
 };
 

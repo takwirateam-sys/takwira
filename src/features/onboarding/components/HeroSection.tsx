@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { AppRow, AppText } from "@/components/ui";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 export default function HeroSection() {
   const { t } = useTranslation();
@@ -32,10 +32,14 @@ export default function HeroSection() {
 
       <View style={StyleSheet.absoluteFill}>
         <View className="flex-1 justify-end">
-          <AppRow justify="space-between" gap={8} className="px-3 pb-3">
+          <AppRow
+            justify="space-between"
+            gap={spacing.s7}
+            className="px-3 pb-3"
+          >
             {/* Badge joueurs réduit */}
             <AppRow
-              gap={5}
+              gap={spacing.s5}
               align="center"
               className="rounded-full bg-white px-2 py-1"
             >
@@ -51,7 +55,7 @@ export default function HeroSection() {
                           : "bg-tertiary"
                     }`}
                     style={{
-                      marginStart: index === 0 ? 0 : -6,
+                      marginStart: index === 0 ? 0 : -spacing.s6,
                     }}
                   >
                     <AppText variant="label-sm" color={colors.text.inverse}>

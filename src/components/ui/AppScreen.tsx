@@ -1,10 +1,10 @@
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 import type { ReactNode } from "react";
 import {
-    View,
-    type ScrollViewProps,
-    type StyleProp,
-    type ViewStyle
+  View,
+  type ScrollViewProps,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 interface AppScreenProps {
   children: ReactNode;
   header?: ReactNode;
+  headerBackgroundColor?: string;
   headerContainerStyle?: StyleProp<ViewStyle>;
   scrollable?: boolean;
   edges?: Edge[];
@@ -23,6 +24,7 @@ interface AppScreenProps {
 export default function AppScreen({
   children,
   header,
+  headerBackgroundColor,
   headerContainerStyle,
   scrollable = false,
   edges = ["top", "bottom"],
@@ -31,31 +33,48 @@ export default function AppScreen({
   backgroundColor = colors.background.DEFAULT,
 }: AppScreenProps) {
   return (
-    <SafeAreaView
-      edges={edges}
-      style={[
-        {
-          flex: 1,
-          backgroundColor,
-        },
-        style,
-      ]}
-    >
-      {header && <View style={headerContainerStyle}>{header}</View>}
+    <View style={{ flex: 1 }}>
+      <SafeAreaView
+        edges={["top"]}
+        style={{ backgroundColor: headerBackgroundColor ?? "#F8F9F7" }}
+      />
+      <SafeAreaView
+        edges={edges}
+        style={[
+          {
+            flex: 1,
+            backgroundColor,
+          },
+          style,
+        ]}
+      >
+        {header && (
+          <View
+            style={[
+              headerContainerStyle,
+              headerBackgroundColor
+                ? { backgroundColor: headerBackgroundColor }
+                : undefined,
+            ]}
+          >
+            {header}
+          </View>
+        )}
 
-      {scrollable ? (
-        <KeyboardAwareScrollView
-          bottomOffset={24}
-          contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-        >
-          {children}
-        </KeyboardAwareScrollView>
-      ) : (
-        children
-      )}
-    </SafeAreaView>
+        {scrollable ? (
+          <KeyboardAwareScrollView
+            bottomOffset={spacing.s13}
+            contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
+            {children}
+          </KeyboardAwareScrollView>
+        ) : (
+          children
+        )}
+      </SafeAreaView>
+    </View>
   );
 }

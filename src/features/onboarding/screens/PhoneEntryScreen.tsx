@@ -12,7 +12,7 @@ import {
   Card,
   Input,
 } from "@/components/ui";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 import { useRouter } from "expo-router";
 export default function PhoneEntryScreen() {
   const { t } = useTranslation();
@@ -27,15 +27,15 @@ export default function PhoneEntryScreen() {
       backgroundColor={colors.background.DEFAULT}
       header={<AuthHeader />}
       headerContainerStyle={{
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 8,
+        paddingHorizontal: spacing.s12,
+        paddingTop: spacing.s9,
+        paddingBottom: spacing.s7,
       }}
       contentContainerStyle={{
-        gap: 28,
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 20,
+        gap: spacing.s14,
+        paddingHorizontal: spacing.s12,
+        paddingTop: spacing.s9,
+        paddingBottom: spacing.s12,
       }}
     >
       <HeroSection />
@@ -50,7 +50,7 @@ export default function PhoneEntryScreen() {
       <Card variant="outlined" padding="lg" className="gap-4 border-border">
         <AppText variant="label-lg">{t("auth.phoneTitle")}</AppText>
 
-        <AppRow gap={12}>
+        <AppRow gap={spacing.s9}>
           <View
             className="h-14 w-28 flex-row items-center justify-center gap-2 rounded-xl bg-background-subtle"
             style={{ direction: "ltr" }}
@@ -75,7 +75,7 @@ export default function PhoneEntryScreen() {
           />
         </AppRow>
 
-        <AppRow gap={8}>
+        <AppRow gap={spacing.s7}>
           <View className="h-6 w-6 items-center justify-center rounded-full bg-secondary">
             <Text className="font-inter-semibold text-xs text-white">✓</Text>
           </View>
@@ -109,7 +109,7 @@ export default function PhoneEntryScreen() {
           variant="body-sm"
           align="center"
           color={colors.text.secondary}
-          style={{ paddingHorizontal: 12, lineHeight: 24 }}
+          style={{ paddingHorizontal: spacing.s9, lineHeight: 24 }}
         >
           {t("auth.legalPrefix")}{" "}
           <Text className="font-inter-semibold text-text-primary underline">

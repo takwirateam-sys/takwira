@@ -17,7 +17,6 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { useColorScheme, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { i18nReady } from "@/i18n";
@@ -50,7 +49,7 @@ export default function RootLayout() {
   return (
     <KeyboardProvider>
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-        <SafeAreaView className="flex-1 bg-[#F8F9F7]" edges={["top"]}>
+        <View className="flex-1 bg-[#F8F9F7]">
           <AnimatedSplashOverlay />
 
           <View className="flex-1 bg-[#F8F9F7]">
@@ -59,7 +58,7 @@ export default function RootLayout() {
               <Stack.Screen name="verify-phone" />
             </Stack>
           </View>
-        </SafeAreaView>
+        </View>
       </ThemeProvider>
     </KeyboardProvider>
   );

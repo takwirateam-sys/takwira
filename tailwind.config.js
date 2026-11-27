@@ -30,6 +30,7 @@ module.exports = {
           DEFAULT: "#F7F8F6",
           surface: "#FFFFFF",
           subtle: "#E7E9E7",
+          accent: "#DCE9E0",
         },
         app: {
           background: "#F7F8F6",

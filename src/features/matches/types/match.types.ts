@@ -1,0 +1,19 @@
+export type MatchStatus = "available" | "full";
+
+export interface Match {
+  id: string;
+  title: string;
+  venue: string;
+  location: string;
+  date: string; // Format ISO : YYYY-MM-DD
+  dateLabel: string;
+  time: string;
+  duration: string;
+  format: string;
+  price: number;
+  players: number;
+  capacity: number;
+  organizer: string;
+  status: MatchStatus;
+  action?: "join" | "waitlist";
+}

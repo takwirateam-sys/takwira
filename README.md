@@ -25,6 +25,8 @@ In the output, you'll find options to open the app in a
 
 This project uses [file-based routing](https://docs.expo.dev/router/introduction). Routes live in **src/app**; onboarding screens and their components live in **src/features/onboarding**.
 
+For numeric React Native spacing, import `spacing` from `@/theme` (for example, `spacing.s8`). The names describe an ordered scale, not fixed values. NativeWind spacing classes can still be used.
+
 ### Other setup steps
 
 - To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)

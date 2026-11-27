@@ -1,4 +1,5 @@
 import { AppRow, AppText } from "@/components/ui";
+import { spacing } from "@/theme";
 import { useTranslation } from "react-i18next";
 import { Pressable } from "react-native";
 
@@ -9,7 +10,11 @@ export default function LanguageSwitcher() {
   const isFrench = currentLanguage === "fr";
 
   return (
-    <AppRow justify="flex-end" gap={8} className="bg-background px-5 py-2">
+    <AppRow
+      justify="flex-end"
+      gap={spacing.s7}
+      className="bg-background px-5 py-2"
+    >
       <Pressable
         onPress={() => i18n.changeLanguage("fr")}
         accessibilityRole="button"

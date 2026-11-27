@@ -1,6 +1,11 @@
 const arTN = {
   common: {
     back: "رجوع",
+    tabs: {
+      home: "الرئيسية",
+      matches: "الماتشات",
+      profile: "البروفايل",
+    },
   },
   auth: {
     title: "القى الماتش الجاي متاعك",
@@ -30,10 +35,29 @@ const arTN = {
       "عرّف بروحك للاعبين الآخرين والقى صحابك للماتشات الجاية.",
   },
   home: {
-    matchesTonight: "12 ماتش الليلة",
-    activePlayers: "+48 لاعب ناشط",
+    greeting: "مرحبا بيك في",
+    title: "مستعد للماتش الجاي؟",
+    subtitle: "القى لاعبين والعب قريب ليك.",
+    openProfile: "حلّ البروفايل متاعي",
+    upcomingMatch: "الماتش الجاي",
+    noUpcomingMatch: "ما عندك حتى ماتش مبرمج",
+    findMatchDescription: "اكتشف الماتشات المتوفرة وانضم لفريق.",
+    discoverMatches: "القى ماتش",
+    discoverTitle: "ماتشات قريبة ليك",
+    seeAll: "شوف الكل",
+    filters: {
+      all: "الكل",
+      today: "اليوم",
+      tomorrow: "غدوة",
+    },
+    playersCount: "{{players}}/{{capacity}} لاعب",
+    activePlayers: "لاعبين يستناو فيك",
     matchFormats: "5 ضد 5 · 7 ضد 7 · 11 ضد 11",
+    matchesTonight: "12 ماتش الليلة",
     matchCount: "{{count}} ماتش",
+    playerGreeting: "عسلامة {{name}} 👋",
+    defaultGreeting: "عسلامة 👋",
+    live: "مباشر",
   },
   profile: {
     addPhoto: "زيد تصويرة",
@@ -67,6 +91,23 @@ const arTN = {
     fullNameRequired: "الاسم واللقب لازم.",
     positionRequired: "اختار المركز متاعك.",
     skillLevelRequired: "اختار مستوى اللعب متاعك.",
+  },
+  matches: {
+    perPlayer: "/لاعب",
+    availablePlayers: "{{players}}/{{capacity}} لاعب (بلايص محدودة)",
+    fullPlayers: "{{players}}/{{capacity}} لاعب (كامل)",
+    reserve: "احجز",
+    join: "انضم",
+    waitlist: "قائمة الانتظار",
+    availableTitle: "الماتشات المتوفرة",
+    slotsCount: "{{count}} مواعيد",
+    viewMap: "الخريطة",
+
+    emptyTitle: "ما فما حتى ماتش متوفر",
+    emptyDescription: "ما لقيناش ماتشات توافق اختياراتك توّا.",
+    errorTitle: "ما نجّمنّاش نحمّلو الماتشات",
+    errorDescription: "صار مشكل. تثبّت من الاتصال بالإنترنت وعاود جرّب.",
+    retry: "عاود جرّب",
   },
 };
 

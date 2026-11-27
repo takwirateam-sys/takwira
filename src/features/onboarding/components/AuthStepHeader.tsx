@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { AppRow, AppText } from "@/components/ui";
 import { isRTL } from "@/i18n/direction";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 interface AuthStepHeaderProps {
   step: 1 | 2 | 3;
@@ -33,7 +33,7 @@ export default function AuthStepHeader({ step }: AuthStepHeaderProps) {
         </View>
       </Pressable>
 
-      <AppRow align="center" gap={3}>
+      <AppRow align="center" gap={spacing.s3}>
         <AppText variant="label-md" color={colors.primary.DEFAULT}>
           {step}/3
         </AppText>
