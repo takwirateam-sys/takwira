@@ -1,9 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 
-import AuthHeader from "@/features/onboarding/components/AuthHeader";
-import HeroSection from "@/features/onboarding/components/HeroSection";
 import {
   AppRow,
   AppScreen,
@@ -12,13 +10,38 @@ import {
   Card,
   Input,
 } from "@/components/ui";
+import AuthHeader from "@/features/onboarding/components/AuthHeader";
+import HeroSection from "@/features/onboarding/components/HeroSection";
+import { sendPhoneCode } from "@/features/onboarding/services/phoneAuthService";
 import { colors, spacing } from "@/theme";
 import { useRouter } from "expo-router";
 export default function PhoneEntryScreen() {
   const { t } = useTranslation();
   const [phone, setPhone] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const sendingRef = useRef(false);
   const router = useRouter();
   const isPhoneValid = phone.length === 8;
+
+  const handleContinue = async () => {
+    if (!isPhoneValid || sendingRef.current) return;
+
+    sendingRef.current = true;
+    setIsSending(true);
+
+    try {
+      await sendPhoneCode(phone);
+      router.push({
+        pathname: "/verify-phone",
+        params: { phone },
+      });
+    } catch {
+      Alert.alert(t("auth.sendCodeErrorTitle"), t("auth.sendCodeError"));
+    } finally {
+      sendingRef.current = false;
+      setIsSending(false);
+    }
+  };
 
   return (
     <AppScreen
@@ -69,6 +92,7 @@ export default function PhoneEntryScreen() {
             keyboardType="number-pad"
             maxLength={8}
             value={phone}
+            editable={!isSending}
             onChangeText={(value) => {
               setPhone(value.replace(/\D/g, "").slice(0, 8));
             }}
@@ -94,13 +118,9 @@ export default function PhoneEntryScreen() {
         <Button
           fullWidth
           size="lg"
-          disabled={!isPhoneValid}
-          onPress={() => {
-            router.push({
-              pathname: "/verify-phone",
-              params: { phone },
-            });
-          }}
+          disabled={!isPhoneValid || isSending}
+          loading={isSending}
+          onPress={handleContinue}
         >
           {t("auth.continue")}
         </Button>

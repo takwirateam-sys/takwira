@@ -6,6 +6,12 @@ const arTN = {
       matches: "الماتشات",
       profile: "البروفايل",
     },
+    actions: {
+      retry: "عاود حاول",
+    },
+    errors: {
+      generic: "صار مشكل، عاود حاول.",
+    },
   },
   auth: {
     title: "القى الماتش الجاي متاعك",
@@ -28,6 +34,14 @@ const arTN = {
     codePlaceholder: "كود من 4 أرقام",
     verifyButton: "ثبّت",
     invalidCode: "الكود غالط. عاود جرّب.",
+    sendCodeErrorTitle: "ما نجّمنّاش نبعثو الكود",
+    sendCodeError: "تثبّت من رقمك والاتصال بالإنترنت وعاود جرّب.",
+    verifyCodeError:
+      "ما نجّمنّاش نثبتو الكود. تثبّت من الكود والاتصال بالإنترنت وعاود جرّب.",
+    resendTitle: "تبعث الكود",
+    resendSuccess: "بعثنالك كود جديد عبر SMS.",
+    resendCode: "عاود ابعث الكود",
+    resendCountdown: "عاود ابعث بعد",
     successTitle: "تم التثبت من الرقم",
     successMessage: "رقم تليفونك تثبّت بنجاح.",
     createProfileTitle: "اعمل بروفايل اللاعب متاعك",
@@ -60,6 +74,7 @@ const arTN = {
     live: "مباشر",
   },
   profile: {
+    saveError: "خطأ أثناء حفظ البروفايل",
     addPhoto: "زيد تصويرة",
     changePhoto: "بدّل التصويرة",
     photoHint: "زيد تصويرة باش تخصّص البروفايل متاعك",
@@ -149,6 +164,9 @@ const arTN = {
       headerTitle: "تفاصيل الماتش",
       viewMap: "شوف الخريطة",
       paymentOnSite: "الخلاص في الملعب",
+      paymentOnline: "الخلاص على الإنترنت",
+      noParticipants: "لا يوجد لاعبون مسجلون حتى الآن",
+      playersCount: "{{current}} / {{capacity}} لاعب",
     },
     screenTitle: "الماتشات",
     availableTab: "المتوفّرة",
@@ -195,6 +213,10 @@ const arTN = {
     accessPass: "تذكرة الدخول للملعب",
     accessInstructions:
       "ورّي رمز QR هذا ولا اسمك في الاستقبال باش تدخل للملعب.",
+    errors: {
+      notFound: "ما لقيناش حجز مؤكّد.",
+      createFailed: "تعذّر تأكيد حجزك. يرجى المحاولة مرة أخرى.",
+    },
   },
 };
 

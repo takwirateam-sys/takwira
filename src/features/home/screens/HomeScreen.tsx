@@ -11,9 +11,12 @@ import MatchFilters, {
 } from "@/features/home/components/MatchFilters";
 import UpcomingMatchCard from "@/features/home/components/UpcomingMatchCard";
 import WelcomeSection from "@/features/home/components/WelcomeSection";
-import { mockMatches } from "@/features/home/data/mockMatches";
-import { mockPlayerProfile } from "@/features/profile/data/mockPlayerProfile";
+import { useHomeMatches } from "@/features/home/hooks/useHomeMatches";
+import { useUpcomingMatch } from "@/features/home/hooks/useUpcomingMatch";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useAuth } from "@/providers/AuthProvider";
 import { colors, spacing } from "@/theme";
+
 function getLocalDate(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -24,19 +27,26 @@ function getLocalDate(date: Date) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
-  const profile = mockPlayerProfile;
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
 
-  const firstName = profile.fullName.trim().split(/\s+/)[0] ?? "";
+  const language = i18n.resolvedLanguage?.startsWith("ar") ? "ar" : "fr";
 
-  const positionLabel = t(`profile.positions.${profile.position}`);
-  const levelLabel = t(`profile.skillLevels.${profile.skillLevel}`);
+  const { data: profile } = useProfile(user?.id);
+  const homeMatchesQuery = useHomeMatches();
+  const upcomingMatchQuery = useUpcomingMatch(user?.id);
+
   const [selectedFilter, setSelectedFilter] = useState<MatchFilter>("all");
 
-  // Données temporaires : elles seront remplacées par l'API NestJS.
-  const [matches] = useState(mockMatches);
-  const [isLoading] = useState(false);
-  const [hasError, setHasError] = useState(true);
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] ?? "";
+  const positionLabel = profile?.position
+    ? t(`profile.positions.${profile.position}`)
+    : "";
+  const levelLabel = profile?.skill_level
+    ? t(`profile.skillLevels.${profile.skill_level}`)
+    : "";
+
+  const matches = homeMatchesQuery.data ?? [];
 
   const filteredMatches = useMemo(() => {
     const today = new Date();
@@ -57,11 +67,6 @@ export default function HomeScreen() {
     return matches;
   }, [matches, selectedFilter]);
 
-  const handleRetry = () => {
-    // Le chargement réel sera ajouté avec l'intégration de l'API.
-    setHasError(false);
-  };
-
   return (
     <AppScreen
       scrollable
@@ -71,15 +76,19 @@ export default function HomeScreen() {
       header={<HomeHeader />}
     >
       <View className="gap-6 px-5 pt-3">
-        <View className="gap-0">
-          <WelcomeSection
-            firstName={firstName}
-            position={positionLabel}
-            level={levelLabel}
-          />
-        </View>
+        <WelcomeSection
+          firstName={firstName}
+          position={positionLabel}
+          level={levelLabel}
+        />
 
-        <UpcomingMatchCard />
+        <UpcomingMatchCard
+          match={upcomingMatchQuery.data ?? null}
+          language={language}
+          isLoading={upcomingMatchQuery.isLoading}
+          hasError={upcomingMatchQuery.isError}
+          onRetry={() => void upcomingMatchQuery.refetch()}
+        />
 
         <View className="gap-4">
           <AppRow justify="space-between">
@@ -103,9 +112,9 @@ export default function HomeScreen() {
 
           <AvailableMatchesSection
             matches={filteredMatches}
-            isLoading={isLoading}
-            hasError={hasError}
-            onRetry={handleRetry}
+            isLoading={homeMatchesQuery.isLoading}
+            hasError={homeMatchesQuery.isError}
+            onRetry={() => void homeMatchesQuery.refetch()}
             onSeeAll={() => router.push("/(tabs)/matches")}
             onMatchPress={(matchId) =>
               router.push({

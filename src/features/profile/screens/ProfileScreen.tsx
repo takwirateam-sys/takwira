@@ -1,43 +1,41 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Image, Pressable, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, View } from "react-native";
 
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
-import { AppScreen, AppText, Card } from "@/components/ui";
-import { mockPlayerProfile } from "@/features/profile/data/mockPlayerProfile";
+import { AppScreen, AppText, Button, Card } from "@/components/ui";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { getAvatarUrl } from "@/features/profile/services/profileService";
+import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
 
 export default function ProfileScreen() {
+  const { user, signOut } = useAuth();
   const { t, i18n } = useTranslation();
-  const [photoUri, setPhotoUri] = useState<string | null>(
-    mockPlayerProfile.photoUri,
-  );
+
+  const { data: profile, isLoading, isError, refetch } = useProfile(user?.id);
 
   const isArabic = i18n.resolvedLanguage?.startsWith("ar");
 
-  const choosePhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const photoUri = useMemo(
+    () => getAvatarUrl(profile?.avatar_path ?? null),
+    [profile],
+  );
 
-    if (!permission.granted) {
-      Alert.alert(
-        t("profile.photoPermissionTitle"),
-        t("profile.photoPermissionMessage"),
-      );
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
+  const openEditProfile = () => {
+    router.push({
+      pathname: "/create-profile",
+      params: { mode: "edit" },
     });
+  };
 
-    if (!result.canceled && result.assets[0]) {
-      setPhotoUri(result.assets[0].uri);
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error("Sign out error:", error);
     }
   };
 
@@ -53,7 +51,7 @@ export default function ProfileScreen() {
         {
           text: t("profile.logout"),
           style: "destructive",
-          onPress: () => router.replace("/"),
+          onPress: handleSignOut,
         },
       ],
     );
@@ -63,13 +61,35 @@ export default function ProfileScreen() {
     {
       icon: "person-outline" as const,
       label: t("profile.editProfile"),
-      onPress: () =>
-        router.push({
-          pathname: "/create-profile",
-          params: { mode: "edit", photoUri: photoUri ?? "" },
-        }),
+      onPress: openEditProfile,
     },
   ];
+
+  if (isLoading) {
+    return (
+      <AppScreen edges={[]}>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color={colors.primary.DEFAULT} />
+        </View>
+      </AppScreen>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AppScreen edges={[]}>
+        <View className="flex-1 items-center justify-center gap-4 px-5">
+          <AppText>{t("common.errors.generic")}</AppText>
+          <Button onPress={() => void refetch()}>
+            {t("common.actions.retry")}
+          </Button>
+        </View>
+      </AppScreen>
+    );
+  }
+
+  const fullName = profile?.full_name ?? "";
+  const firstLetter = fullName.trim().charAt(0).toUpperCase();
 
   return (
     <AppScreen
@@ -90,7 +110,7 @@ export default function ProfileScreen() {
               isArabic ? "flex-row-reverse" : "flex-row"
             }`}
           >
-            <Pressable onPress={choosePhoto} className="relative">
+            <Pressable onPress={openEditProfile} className="relative">
               {photoUri ? (
                 <Image
                   source={{ uri: photoUri }}
@@ -99,7 +119,7 @@ export default function ProfileScreen() {
               ) : (
                 <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
                   <AppText variant="headline-lg" color={colors.text.inverse}>
-                    {mockPlayerProfile.fullName.charAt(0).toUpperCase()}
+                    {firstLetter || "?"}
                   </AppText>
                 </View>
               )}
@@ -110,13 +130,13 @@ export default function ProfileScreen() {
             </Pressable>
 
             <View className="flex-1 gap-1">
-              <AppText variant="headline-sm">
-                {mockPlayerProfile.fullName}
-              </AppText>
+              <AppText variant="headline-sm">{fullName || "—"}</AppText>
+
               <AppText variant="body-sm" color={colors.text.secondary}>
-                +216 XX XXX XXX
+                {user?.phone ?? "—"}
               </AppText>
-              <Pressable onPress={choosePhoto}>
+
+              <Pressable onPress={openEditProfile}>
                 <AppText variant="label-md" color={colors.secondary.DEFAULT}>
                   {t("profile.changePhoto")}
                 </AppText>
@@ -152,7 +172,9 @@ export default function ProfileScreen() {
               />
             </View>
             <AppText variant="headline-sm" color={colors.primary.DEFAULT}>
-              {t(`profile.positions.${mockPlayerProfile.position}`)}
+              {profile?.position
+                ? t(`profile.positions.${profile.position}`)
+                : "—"}
             </AppText>
             <AppText variant="body-sm" color={colors.text.secondary}>
               {t("profile.preferredPosition")}

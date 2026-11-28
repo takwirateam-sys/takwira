@@ -8,11 +8,13 @@ import { colors } from "@/theme";
 interface MatchDetailsFooterProps {
   match: MatchDetails;
   onReserve: () => void;
+  loading?: boolean;
 }
 
 export default function MatchDetailsFooter({
   match,
   onReserve,
+  loading = false,
 }: MatchDetailsFooterProps) {
   const { t } = useTranslation();
   const isFull = match.players >= match.capacity;
@@ -23,13 +25,19 @@ export default function MatchDetailsFooter({
         <AppText variant="body-sm" color={colors.text.secondary}>
           {t("matches.details.pricePerPlayer")}
         </AppText>
+
         <AppText variant="headline-md" color={colors.primary.DEFAULT}>
           {match.price} TND
         </AppText>
       </View>
 
       <View className="flex-1">
-        <Button onPress={onReserve} disabled={isFull} fullWidth>
+        <Button
+          onPress={onReserve}
+          disabled={isFull}
+          loading={loading}
+          fullWidth
+        >
           {isFull
             ? t("matches.details.matchFull")
             : t("matches.details.reserve")}

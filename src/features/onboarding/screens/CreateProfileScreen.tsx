@@ -1,41 +1,40 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+
 import { AppScreen, AppText, Button, Input } from "@/components/ui";
 import AuthStepHeader from "@/features/onboarding/components/AuthStepHeader";
 import PositionSelector from "@/features/onboarding/components/PositionSelector";
 import ProfilePhotoPicker from "@/features/onboarding/components/ProfilePhotoPicker";
 import SkillLevelSelector from "@/features/onboarding/components/SkillLevelSelector";
-import { mockPlayerProfile } from "@/features/profile/data/mockPlayerProfile";
+
 import type {
   PlayerPosition,
   PlayerSkillLevel,
 } from "@/features/profile/player-profile.types";
+
+import { useSaveProfile } from "@/features/profile/hooks/useSaveProfile";
+import {
+  getAvatarUrl,
+  getMyProfile,
+} from "@/features/profile/services/profileService";
+import { supabase } from "@/libs/supabase";
 import { colors } from "@/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
 export default function CreateProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { mode, photoUri: currentPhotoUri } = useLocalSearchParams<{
-    mode?: string;
-    photoUri?: string;
-  }>();
-  const isEditing = mode === "edit";
-  const [photoUri, setPhotoUri] = useState<string | null>(
-    isEditing ? (currentPhotoUri ?? mockPlayerProfile.photoUri) || null : null,
-  );
-  const [fullName, setFullName] = useState(
-    isEditing ? mockPlayerProfile.fullName : "",
-  );
-  const [position, setPosition] = useState<PlayerPosition | null>(
-    isEditing ? mockPlayerProfile.position : null,
-  );
-  const [skillLevel, setSkillLevel] = useState<PlayerSkillLevel | null>(
-    isEditing ? mockPlayerProfile.skillLevel : null,
-  );
 
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const isEditing = mode === "edit";
+
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [position, setPosition] = useState<PlayerPosition | null>(null);
+  const [skillLevel, setSkillLevel] = useState<PlayerSkillLevel | null>(null);
+  const saveProfileMutation = useSaveProfile();
   const [errors, setErrors] = useState({
     fullName: "",
     position: "",
@@ -43,13 +42,56 @@ export default function CreateProfileScreen() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(isEditing);
+  const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    let mounted = true;
+
+    async function loadProfile() {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+
+        if (error) throw error;
+        if (!data.user) throw new Error("User not authenticated");
+
+        const profile = await getMyProfile(data.user.id);
+
+        if (!profile) {
+          throw new Error("Profile not found");
+        }
+
+        if (!mounted) return;
+
+        setFullName(profile.full_name);
+        setPosition(profile.position);
+        setSkillLevel(profile.skill_level);
+        setPhotoUri(getAvatarUrl(profile.avatar_path));
+      } catch (error) {
+        console.error("Profile loading error:", error);
+        if (mounted) {
+          setSubmitError(t("profile.loadError"));
+        }
+      } finally {
+        if (mounted) setLoadingProfile(false);
+      }
+    }
+
+    void loadProfile();
+
+    return () => {
+      mounted = false;
+    };
+  }, [isEditing, t]);
 
   const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
 
   const isFormValid =
     nameParts.length >= 2 && position !== null && skillLevel !== null;
 
-  function handleCreateProfile() {
+  async function handleSaveProfile() {
     const name = fullName.trim();
     const parts = name.split(/\s+/).filter(Boolean);
 
@@ -60,26 +102,51 @@ export default function CreateProfileScreen() {
     };
 
     setErrors(nextErrors);
+    setSubmitError("");
 
-    const hasErrors = Object.values(nextErrors).some(Boolean);
+    if (Object.values(nextErrors).some(Boolean) || loading) {
+      return;
+    }
 
-    if (hasErrors || loading) return;
-
-    // Temporaire : sera remplacé par l'appel à l'API NestJS.
     setLoading(true);
 
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const { data, error } = await supabase.auth.getUser();
 
-      console.log("Profile ready:", {
+      if (error) throw error;
+      if (!data.user) throw new Error("User not authenticated");
+
+      await saveProfileMutation.mutateAsync({
+        userId: data.user.id,
         fullName: name,
+        position: position!,
+        skillLevel: skillLevel!,
         photoUri,
-        position,
-        skillLevel,
       });
 
-      router.push("/(tabs)/home");
-    }, 500);
+      if (isEditing) {
+        router.back();
+      } else {
+        router.replace("/(tabs)/home");
+      }
+    } catch (error) {
+      console.error("Profile save error:", error);
+      setSubmitError(t("profile.saveError"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loadingProfile) {
+    return (
+      <AppScreen backgroundColor={colors.background.DEFAULT} edges={["bottom"]}>
+        <View className="flex-1 items-center justify-center">
+          <AppText color={colors.text.secondary}>
+            {t("profile.loading")}
+          </AppText>
+        </View>
+      </AppScreen>
+    );
   }
 
   return (
@@ -94,7 +161,9 @@ export default function CreateProfileScreen() {
         <View className="mt-6 gap-2">
           <AppText variant="headline-lg">
             {t(
-              isEditing ? "profile.editProfileTitle" : "auth.createProfileTitle",
+              isEditing
+                ? "profile.editProfileTitle"
+                : "auth.createProfileTitle",
             )}
           </AppText>
 
@@ -122,17 +191,15 @@ export default function CreateProfileScreen() {
             value={fullName}
             onChangeText={(value) => {
               setFullName(value);
-
-              if (errors.fullName) {
-                setErrors((previous) => ({
-                  ...previous,
-                  fullName: "",
-                }));
-              }
+              setErrors((previous) => ({
+                ...previous,
+                fullName: "",
+              }));
             }}
             placeholder={t("profile.fullNamePlaceholder")}
             autoCapitalize="words"
             returnKeyType="done"
+            editable={!loading}
             style={{
               fontSize: 14,
               lineHeight: 20,
@@ -186,20 +253,23 @@ export default function CreateProfileScreen() {
           ) : null}
         </View>
 
+        {submitError ? (
+          <View className="mt-4">
+            <AppText variant="body-sm" color={colors.status.error}>
+              {submitError}
+            </AppText>
+          </View>
+        ) : null}
+
         <View className="mt-8">
           <Button
             fullWidth
             loading={loading}
-            disabled={isEditing || !isFormValid || loading}
-            onPress={isEditing ? undefined : handleCreateProfile}
+            disabled={!isFormValid || loading}
+            onPress={handleSaveProfile}
           >
             {t(isEditing ? "profile.saveProfile" : "profile.createProfile")}
           </Button>
-          {isEditing && (
-            <AppText variant="body-sm" color={colors.text.secondary}>
-              {t("profile.saveUnavailable")}
-            </AppText>
-          )}
         </View>
       </View>
     </AppScreen>

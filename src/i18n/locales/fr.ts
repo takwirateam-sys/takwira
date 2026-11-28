@@ -6,6 +6,12 @@ const fr = {
       matches: "Matchs",
       profile: "Profil",
     },
+    actions: {
+      retry: "Réessayer",
+    },
+    errors: {
+      generic: "Une erreur est survenue. Veuillez réessayer.",
+    },
   },
   auth: {
     title: "Trouve ton prochain match",
@@ -29,6 +35,14 @@ const fr = {
     codePlaceholder: "Code à 4 chiffres",
     verifyButton: "Vérifier",
     invalidCode: "Code incorrect. Réessaie avec le code reçu.",
+    sendCodeErrorTitle: "Envoi du code impossible",
+    sendCodeError: "Vérifie ton numéro et ta connexion, puis réessaie.",
+    verifyCodeError:
+      "Vérification impossible. Vérifie le code et ta connexion, puis réessaie.",
+    resendTitle: "Code envoyé",
+    resendSuccess: "Un nouveau code a été envoyé par SMS.",
+    resendCode: "Renvoyer le code",
+    resendCountdown: "Renvoyer dans",
     successTitle: "Numéro vérifié",
     successMessage: "Ton numéro a été vérifié avec succès.",
     createProfileTitle: "Crée ton profil joueur",
@@ -109,6 +123,7 @@ const fr = {
     logoutConfirmTitle: "Déconnexion",
     logoutConfirmMessage: "Voulez-vous vraiment vous déconnecter ?",
     cancel: "Annuler",
+    saveError: "Erreur lors de l'enregistrement du profil",
   },
   matches: {
     perPlayer: "/joueur",
@@ -141,6 +156,7 @@ const fr = {
       participants: "Participants",
       viewMap: "Voir la carte",
       paymentOnSite: "Règlement sur place",
+      paymentOnline: "Paiement en ligne",
 
       instructions: "Consignes du match",
       equipmentTitle: "Équipement",
@@ -154,6 +170,8 @@ const fr = {
       pricePerPlayer: "Prix par joueur",
       matchFull: "Match complet",
       reserve: "Réserver ma place",
+      noParticipants: "Aucun joueur inscrit pour le moment",
+      playersCount: "{{current}} / {{capacity}} joueurs",
     },
     screenTitle: "Matchs",
     availableTab: "Disponibles",
@@ -200,6 +218,12 @@ const fr = {
     accessPass: "Pass d'accès terrain",
     accessInstructions:
       "Présente ce code ou ton nom à l'accueil du complexe pour accéder au terrain.",
+
+    errors: {
+      notFound: "Réservation confirmée introuvable.",
+      createFailed:
+        "Impossible de confirmer votre réservation. Veuillez réessayer.",
+    },
   },
 };
 

@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
@@ -20,6 +21,10 @@ export default function MatchCard({
   mode = "available",
 }: MatchCardProps) {
   const { t } = useTranslation();
+
+  const matchTitle = i18n.resolvedLanguage?.startsWith("ar")
+    ? match.title_ar || match.title_fr
+    : match.title_fr || match.title_ar;
 
   const isFull = match.status === "full";
   const isUpcoming = mode === "upcoming";
@@ -59,7 +64,7 @@ export default function MatchCard({
 
             <View className="flex-1 gap-1">
               <AppText variant="label-lg" color={colors.text.primary}>
-                {match.title}
+                {matchTitle}
               </AppText>
 
               <AppRow gap={spacing.s1}>
@@ -171,7 +176,7 @@ export default function MatchCard({
 
           <View className="flex-1 px-1">
             <AppText variant="label-lg" color={colors.text.primary}>
-              {match.title}
+              {matchTitle}
             </AppText>
 
             <AppRow gap={spacing.s1}>

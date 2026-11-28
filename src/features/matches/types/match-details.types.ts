@@ -3,6 +3,7 @@ import type { Match } from "./match.types";
 export interface MatchParticipant {
   id: string;
   displayName: string;
+  avatarUrl: string | null;
 }
 
 export interface MatchInstruction {
@@ -13,12 +14,12 @@ export interface MatchInstruction {
 }
 
 export interface MatchDetails extends Match {
+  title: string;
   pitchName: string;
   address: string;
   startTime: string;
   endTime: string;
   isHomologated: boolean;
-  rating: number;
   participants: MatchParticipant[];
   paymentMethod: "on_site" | "online";
   instructions: MatchInstruction[];

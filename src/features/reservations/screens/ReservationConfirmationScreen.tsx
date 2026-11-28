@@ -1,27 +1,92 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, View } from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
-import { mockMatchDetails } from "@/features/matches/data/mockMatchDetails";
+import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import ReservationTicket from "@/features/reservations/components/ReservationTicket";
+import { useConfirmedReservation } from "@/features/reservations/hooks/useConfirmedReservation";
+import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
 
 interface Props {
   matchId: string;
+  showBackButton?: boolean;
 }
 
-export default function ReservationConfirmationScreen({ matchId }: Props) {
-  const { t } = useTranslation();
-  const match = mockMatchDetails[matchId];
+export default function ReservationConfirmationScreen({
+  matchId,
+  showBackButton = false,
+}: Props) {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const matchQuery = useMatchDetails(matchId);
+  const reservationQuery = useConfirmedReservation(matchId, user?.id);
+  const profileQuery = useProfile(user?.id);
+  const match = matchQuery.data;
+  const reservation = reservationQuery.data;
+  const playerName = profileQuery.data?.full_name?.trim();
+  const header = showBackButton ? (
+    <Pressable
+      onPress={() => router.back()}
+      accessibilityRole="button"
+      accessibilityLabel={t("common.back")}
+      className="h-10 w-10 items-center justify-center rounded-full bg-background"
+    >
+      <Ionicons
+        name={
+          i18n.resolvedLanguage?.startsWith("ar") ? "arrow-forward" : "arrow-back"
+        }
+        size={21}
+        color={colors.primary.DEFAULT}
+      />
+    </Pressable>
+  ) : undefined;
+  const headerContainerStyle = { paddingHorizontal: 20, paddingVertical: 12 };
 
-  if (!match) {
+  if (
+    user &&
+    matchId &&
+    (matchQuery.isLoading ||
+      reservationQuery.isLoading ||
+      profileQuery.isLoading)
+  ) {
     return (
-      <AppScreen>
+      <AppScreen header={header} headerContainerStyle={headerContainerStyle}>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color={colors.primary.DEFAULT} />
+        </View>
+      </AppScreen>
+    );
+  }
+
+  if (matchQuery.isError || reservationQuery.isError || profileQuery.isError) {
+    return (
+      <AppScreen header={header} headerContainerStyle={headerContainerStyle}>
         <View className="flex-1 items-center justify-center gap-4 p-5">
-          <AppText>{t("matches.details.notFound")}</AppText>
+          <AppText>{t("common.errors.generic")}</AppText>
+          <Button
+            onPress={() => {
+              if (matchQuery.isError) void matchQuery.refetch();
+              if (reservationQuery.isError) void reservationQuery.refetch();
+              if (profileQuery.isError) void profileQuery.refetch();
+            }}
+          >
+            {t("common.actions.retry")}
+          </Button>
+        </View>
+      </AppScreen>
+    );
+  }
+
+  if (!user || !match || !reservation || !playerName) {
+    return (
+      <AppScreen header={header} headerContainerStyle={headerContainerStyle}>
+        <View className="flex-1 items-center justify-center gap-4 p-5">
+          <AppText>{t("reservations.errors.notFound")}</AppText>
           <Button onPress={() => router.replace("/(tabs)/matches")}>
             {t("reservations.backToMatches")}
           </Button>
@@ -29,9 +94,6 @@ export default function ReservationConfirmationScreen({ matchId }: Props) {
       </AppScreen>
     );
   }
-
-  const reservationReference = `TAK-${match.id}-${match.date.replace(/-/g, "")}`;
-  const playerName = "Mohamed Ben Ali";
 
   const addToCalendar = async () => {
     const start = `${match.date.replace(/-/g, "")}T${match.startTime.replace(":", "")}00`;
@@ -52,6 +114,8 @@ export default function ReservationConfirmationScreen({ matchId }: Props) {
       edges={[]}
       scrollable
       backgroundColor={colors.background.DEFAULT}
+      header={header}
+      headerContainerStyle={headerContainerStyle}
     >
       <View className="gap-5 px-5 pb-8">
         {/* Confirmation header */}
@@ -83,7 +147,7 @@ export default function ReservationConfirmationScreen({ matchId }: Props) {
         {/* Detachable reservation ticket */}
         <ReservationTicket
           match={match}
-          reference={reservationReference}
+          reservation={reservation}
           playerName={playerName}
         />
 

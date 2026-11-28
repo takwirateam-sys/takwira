@@ -6,17 +6,18 @@ import QRCode from "react-native-qrcode-svg";
 
 import { AppText } from "@/components/ui";
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
+import type { Reservation } from "@/features/reservations/services/reservations.service";
 import { colors } from "@/theme";
 
 interface ReservationTicketProps {
   match: MatchDetails;
-  reference: string;
+  reservation: Reservation;
   playerName: string;
 }
 
 export default function ReservationTicket({
   match,
-  reference,
+  reservation,
   playerName,
 }: ReservationTicketProps) {
   const { t } = useTranslation();
@@ -89,7 +90,11 @@ export default function ReservationTicket({
         <View className="flex-row rounded-2xl bg-background px-3 py-3">
           <View className="flex-1 flex-row items-center gap-2">
             <View className="h-10 w-10 items-center justify-center rounded-full bg-background-subtle">
-              <Ionicons name="calendar" size={21} color={colors.primary.DEFAULT} />
+              <Ionicons
+                name="calendar"
+                size={21}
+                color={colors.primary.DEFAULT}
+              />
             </View>
             <View className="flex-1 gap-0.5">
               <AppText variant="body-sm" color={colors.text.secondary}>
@@ -156,10 +161,14 @@ export default function ReservationTicket({
 
           <View className="items-end gap-0.5">
             <AppText variant="headline-md" color={colors.secondary.dark}>
-              {match.price} DT
+              {reservation.price_millimes / 1000} DT
             </AppText>
             <AppText variant="body-sm" color={colors.text.secondary}>
-              {t("matches.details.paymentOnSite")}
+              {t(
+                match.paymentMethod === "online"
+                  ? "matches.details.paymentOnline"
+                  : "matches.details.paymentOnSite",
+              )}
             </AppText>
           </View>
         </View>
@@ -192,7 +201,29 @@ export default function ReservationTicket({
             }}
           >
             <QRCode
-              value={reference}
+              value={JSON.stringify({
+                reference: reservation.reference,
+                match: {
+                  id: match.id,
+                  title: match.title,
+                  date: match.date,
+                  startTime: match.startTime,
+                  endTime: match.endTime,
+                  venue: match.venue,
+                  pitch: match.pitchName,
+                  address: match.address,
+                  format: match.format,
+                },
+                player: {
+                  name: playerName,
+                },
+                reservation: {
+                  price: reservation.price_millimes / 1000,
+                  currency: "TND",
+                  paymentMethod: match.paymentMethod,
+                  status: reservation.status,
+                },
+              })}
               size={150}
               backgroundColor={colors.background.surface}
               enableLinearGradient

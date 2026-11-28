@@ -1,14 +1,18 @@
-import { Image } from 'expo-image';
-import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, Keyframe } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { Image } from "expo-image";
+import * as SplashScreen from "expo-splash-screen";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { Easing, Keyframe } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 const DURATION = 600;
 
-export function AnimatedSplashOverlay() {
-  const [animate, setAnimate] = useState(false);
+interface AnimatedSplashOverlayProps {
+  ready: boolean;
+}
+
+export function AnimatedSplashOverlay({ ready }: AnimatedSplashOverlayProps) {
+  const [nativeHidden, setNativeHidden] = useState(false);
   const [visible, setVisible] = useState(true);
 
   if (!visible) return null;
@@ -32,27 +36,37 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const image = (
+    <Image
+      style={styles.image}
+      source={require("@/assets/images/expo-logo.png")}
+    />
+  );
 
-  return animate ? (
+  return nativeHidden && ready ? (
     <Animated.View
       entering={splashKeyframe.duration(DURATION).withCallback((finished) => {
-        'worklet';
+        "worklet";
+
         if (finished) {
           scheduleOnRN(setVisible, false);
         }
       })}
-      style={styles.splashOverlay}>
+      style={styles.splashOverlay}
+    >
       {image}
     </Animated.View>
   ) : (
     <View
       onLayout={() => {
+        if (nativeHidden) return;
+
         SplashScreen.hideAsync().finally(() => {
-          setAnimate(true);
+          setNativeHidden(true);
         });
       }}
-      style={styles.splashOverlay}>
+      style={styles.splashOverlay}
+    >
       {image}
     </View>
   );
@@ -65,9 +79,9 @@ const styles = StyleSheet.create({
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#208AEF",
+    alignItems: "center",
+    justifyContent: "center",
     zIndex: 1000,
   },
 });

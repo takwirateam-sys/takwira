@@ -23,9 +23,10 @@ function formatTime(totalSeconds: number): string {
 
 interface ResendCountdownProps {
   cooldownSeconds: number;
-  onResend: () => void;
+  onResend: () => Promise<boolean>;
   resendLabel: string;
   countdownPrefix: string;
+  disabled: boolean;
 }
 
 const ResendCountdown = memo(function ResendCountdown({
@@ -33,8 +34,11 @@ const ResendCountdown = memo(function ResendCountdown({
   onResend,
   resendLabel,
   countdownPrefix,
+  disabled,
 }: ResendCountdownProps) {
   const [secondsLeft, setSecondsLeft] = useState(cooldownSeconds);
+  const [isSending, setIsSending] = useState(false);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
     setSecondsLeft(cooldownSeconds);
@@ -58,18 +62,26 @@ const ResendCountdown = memo(function ResendCountdown({
 
   const isLocked = secondsLeft > 0;
 
-  const handlePress = useCallback(() => {
-    if (isLocked) return;
-    setSecondsLeft(cooldownSeconds);
-    onResend();
-  }, [cooldownSeconds, isLocked, onResend]);
+  const handlePress = useCallback(async () => {
+    if (isLocked || disabled || sendingRef.current) return;
+    sendingRef.current = true;
+    setIsSending(true);
+    try {
+      if (await onResend()) {
+        setSecondsLeft(cooldownSeconds);
+      }
+    } finally {
+      sendingRef.current = false;
+      setIsSending(false);
+    }
+  }, [cooldownSeconds, disabled, isLocked, onResend]);
 
   return (
     <Pressable
       onPress={handlePress}
-      disabled={isLocked}
+      disabled={isLocked || disabled || isSending}
       className="mt-5 flex-row items-center justify-center gap-2 py-1 active:opacity-70"
-      style={{ opacity: isLocked ? 0.55 : 1 }}
+      style={{ opacity: isLocked || disabled || isSending ? 0.55 : 1 }}
     >
       <Ionicons name="time-outline" size={18} color={colors.primary.DEFAULT} />
       <Text className="font-jakarta-semibold text-base text-primary">
@@ -85,10 +97,11 @@ interface OtpCodeInputProps {
   length?: number;
   value: string;
   onChange: (code: string) => void;
-  onResend?: () => void;
+  onResend?: () => Promise<boolean>;
   resendLabel?: string;
   countdownPrefix?: string;
   cooldownSeconds?: number;
+  disabled?: boolean;
 }
 
 export const OtpCodeInput = memo(function OtpCodeInput({
@@ -99,6 +112,7 @@ export const OtpCodeInput = memo(function OtpCodeInput({
   resendLabel = "Renvoyer le code",
   countdownPrefix = "Renvoyer dans",
   cooldownSeconds = DEFAULT_COOLDOWN_SECONDS,
+  disabled = false,
 }: OtpCodeInputProps) {
   const inputRef = useRef<ComponentRef<typeof TextInput> | null>(null);
 
@@ -133,6 +147,7 @@ export const OtpCodeInput = memo(function OtpCodeInput({
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
         maxLength={length}
+        editable={!disabled}
         caretHidden
         style={{
           position: "absolute",
@@ -151,6 +166,7 @@ export const OtpCodeInput = memo(function OtpCodeInput({
             <Pressable
               key={index}
               onPress={handlePressBox}
+              disabled={disabled}
               className="h-20 flex-1 items-center justify-center rounded-2xl bg-background"
               style={{
                 borderWidth: isFilled ? 1.5 : 0,
@@ -171,6 +187,7 @@ export const OtpCodeInput = memo(function OtpCodeInput({
           onResend={onResend}
           resendLabel={resendLabel}
           countdownPrefix={countdownPrefix}
+          disabled={disabled}
         />
       )}
     </View>

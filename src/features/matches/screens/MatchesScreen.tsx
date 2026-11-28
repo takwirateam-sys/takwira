@@ -1,12 +1,19 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  View,
+} from "react-native";
 
 import { AppScreen, AppText, EmptyState } from "@/components/ui";
-import { mockMatches } from "@/features/home/data/mockMatches";
 import MatchCard from "@/features/matches/components/MatchCard";
+import { useMatches } from "@/features/matches/hooks/useMatches";
+import { useMyMatches } from "@/features/matches/hooks/useMyMatches";
 import type { Match } from "@/features/matches/types/match.types";
+import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
 
 type MatchTab = "available" | "mine";
@@ -17,35 +24,48 @@ function getLocalDate(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
+
   return `${year}-${month}-${day}`;
 }
 
 function getWeekStart(date: Date) {
   const start = new Date(date);
   const day = start.getDay();
+
   start.setDate(start.getDate() - (day === 0 ? 6 : day - 1));
   start.setHours(0, 0, 0, 0);
-  return start;
-}
 
-function isUpcoming(match: Match) {
-  return new Date(`${match.date}T${match.time}:00`).getTime() > Date.now();
+  return start;
 }
 
 export default function MatchesScreen() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+
+  const matchesQuery = useMatches();
+  const myMatchesQuery = useMyMatches(user?.id);
 
   const [activeTab, setActiveTab] = useState<MatchTab>("available");
   const [selectedFilter, setSelectedFilter] = useState<AvailableFilter>("all");
   const [myMatchFilter, setMyMatchFilter] = useState<MyMatchFilter>("upcoming");
 
-  const availableMatches = mockMatches;
+  const isRefreshing =
+    activeTab === "available"
+      ? matchesQuery.isRefetching
+      : myMatchesQuery.isRefetching;
 
-  // Données temporaires en attendant les vraies réservations.
-  const myMatches: Match[] = [mockMatches[0], mockMatches[1]];
+  const handleRefresh = () => {
+    if (activeTab === "available") {
+      void matchesQuery.refetch();
+    } else {
+      void myMatchesQuery.refetch();
+    }
+  };
 
-  const upcomingMatches = myMatches.filter(isUpcoming);
-  const historyMatches = myMatches.filter((match) => !isUpcoming(match));
+  const availableMatches = matchesQuery.data ?? [];
+
+  const upcomingMatches = myMatchesQuery.data?.upcoming ?? [];
+  const historyMatches = myMatchesQuery.data?.history ?? [];
 
   const filteredMatches = useMemo(() => {
     if (selectedFilter === "all") return availableMatches;
@@ -55,6 +75,7 @@ export default function MatchesScreen() {
 
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
+
     const tomorrowString = getLocalDate(tomorrow);
 
     if (selectedFilter === "today") {
@@ -66,8 +87,10 @@ export default function MatchesScreen() {
     }
 
     const weekStart = getLocalDate(getWeekStart(today));
-    const weekEndDate = new Date(getWeekStart(today));
+
+    const weekEndDate = getWeekStart(today);
     weekEndDate.setDate(weekEndDate.getDate() + 6);
+
     const weekEnd = getLocalDate(weekEndDate);
 
     return availableMatches.filter(
@@ -88,7 +111,7 @@ export default function MatchesScreen() {
   const openTicket = (match: Match) => {
     router.push({
       pathname: "/matches/[id]/reservation-confirmed",
-      params: { id: match.id },
+      params: { id: match.id, source: "my-matches" },
     });
   };
 
@@ -101,7 +124,7 @@ export default function MatchesScreen() {
     {
       key: "mine",
       label: t("matches.myMatchesTab"),
-      count: myMatches.length,
+      count: upcomingMatches.length + historyMatches.length,
     },
   ];
 
@@ -129,6 +152,22 @@ export default function MatchesScreen() {
     },
   ];
 
+  const isLoading =
+    activeTab === "available"
+      ? matchesQuery.isLoading
+      : myMatchesQuery.isLoading;
+
+  const isError =
+    activeTab === "available" ? matchesQuery.isError : myMatchesQuery.isError;
+
+  const retry = () => {
+    if (activeTab === "available") {
+      void matchesQuery.refetch();
+    } else {
+      void myMatchesQuery.refetch();
+    }
+  };
+
   return (
     <AppScreen
       scrollable
@@ -141,9 +180,17 @@ export default function MatchesScreen() {
           </AppText>
         </View>
       }
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          tintColor={colors.primary.DEFAULT}
+          colors={[colors.primary.DEFAULT]}
+        />
+      }
     >
       <View className="gap-5 px-5 pb-8 pt-4">
-        {/* Onglets Disponibles / Mes matchs */}
+        {/* Onglets */}
         <View className="flex-row rounded-2xl bg-[#E9EDEA] p-1">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
@@ -185,7 +232,7 @@ export default function MatchesScreen() {
         </View>
 
         {/* Filtres */}
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           {activeTab === "available"
             ? filters.map((filter) => {
                 const active = selectedFilter === filter.key;
@@ -261,7 +308,23 @@ export default function MatchesScreen() {
             </AppText>
           </View>
 
-          {activeTab === "available" ? (
+          {isLoading ? (
+            <View className="items-center py-10">
+              <ActivityIndicator color={colors.primary.DEFAULT} />
+            </View>
+          ) : isError ? (
+            <View className="items-center gap-3 py-8">
+              <AppText variant="body-md" color={colors.text.secondary}>
+                {t("common.errors.generic")}
+              </AppText>
+
+              <Pressable onPress={retry}>
+                <AppText variant="label-md" color={colors.primary.DEFAULT}>
+                  {t("common.actions.retry")}
+                </AppText>
+              </Pressable>
+            </View>
+          ) : activeTab === "available" ? (
             filteredMatches.length === 0 ? (
               <EmptyState
                 title={t("matches.emptyTitle")}

@@ -19,6 +19,7 @@ interface AppScreenProps {
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: ScrollViewProps["contentContainerStyle"];
+  refreshControl?: ScrollViewProps["refreshControl"];
   backgroundColor?: string;
 }
 
@@ -31,6 +32,7 @@ export default function AppScreen({
   edges = ["top", "bottom"],
   style,
   contentContainerStyle,
+  refreshControl,
   backgroundColor = colors.background.DEFAULT,
   footer,
 }: AppScreenProps) {
@@ -40,6 +42,7 @@ export default function AppScreen({
         edges={["top"]}
         style={{ backgroundColor: headerBackgroundColor ?? "#F8F9F7" }}
       />
+
       <SafeAreaView
         edges={edges}
         style={[
@@ -70,12 +73,14 @@ export default function AppScreen({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
+            refreshControl={refreshControl}
           >
             {children}
           </KeyboardAwareScrollView>
         ) : (
           children
         )}
+
         {footer && <View>{footer}</View>}
       </SafeAreaView>
     </View>

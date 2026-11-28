@@ -2,7 +2,8 @@ export type MatchStatus = "available" | "full";
 
 export interface Match {
   id: string;
-  title: string;
+  title_fr: string;
+  title_ar: string;
   venue: string;
   location: string;
   date: string; // Format ISO : YYYY-MM-DD
