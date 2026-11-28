@@ -57,6 +57,7 @@ export default function MatchesScreen() {
   const handleRefresh = () => {
     if (activeTab === "available") {
       void matchesQuery.refetch();
+      void myMatchesQuery.refetch();
     } else {
       void myMatchesQuery.refetch();
     }
@@ -66,6 +67,10 @@ export default function MatchesScreen() {
 
   const upcomingMatches = myMatchesQuery.data?.upcoming ?? [];
   const historyMatches = myMatchesQuery.data?.history ?? [];
+  const reservedMatchIds = useMemo(
+    () => new Set(upcomingMatches.map((match) => match.id)),
+    [upcomingMatches],
+  );
 
   const filteredMatches = useMemo(() => {
     if (selectedFilter === "all") return availableMatches;
@@ -111,7 +116,7 @@ export default function MatchesScreen() {
   const openTicket = (match: Match) => {
     router.push({
       pathname: "/matches/[id]/reservation-confirmed",
-      params: { id: match.id, source: "my-matches" },
+      params: { id: match.id, showBackButton: "true" },
     });
   };
 
@@ -151,18 +156,20 @@ export default function MatchesScreen() {
       count: historyMatches.length,
     },
   ];
-
   const isLoading =
     activeTab === "available"
-      ? matchesQuery.isLoading
+      ? matchesQuery.isLoading || myMatchesQuery.isLoading
       : myMatchesQuery.isLoading;
 
   const isError =
-    activeTab === "available" ? matchesQuery.isError : myMatchesQuery.isError;
+    activeTab === "available"
+      ? matchesQuery.isError || myMatchesQuery.isError
+      : myMatchesQuery.isError;
 
   const retry = () => {
     if (activeTab === "available") {
       void matchesQuery.refetch();
+      void myMatchesQuery.refetch();
     } else {
       void myMatchesQuery.refetch();
     }
@@ -338,7 +345,10 @@ export default function MatchesScreen() {
                     key={match.id}
                     match={match}
                     mode="available"
-                    onPress={openMatch}
+                    isReserved={reservedMatchIds.has(match.id)}
+                    onPress={
+                      reservedMatchIds.has(match.id) ? openTicket : openMatch
+                    }
                   />
                 ))}
               </View>

@@ -17,4 +17,5 @@ export interface Match {
   organizer: string;
   status: MatchStatus;
   action?: "join" | "waitlist";
+  isReserved?: boolean;
 }

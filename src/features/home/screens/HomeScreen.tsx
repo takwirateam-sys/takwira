@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const language = i18n.resolvedLanguage?.startsWith("ar") ? "ar" : "fr";
 
   const { data: profile } = useProfile(user?.id);
-  const homeMatchesQuery = useHomeMatches();
+  const homeMatchesQuery = useHomeMatches(user?.id);
   const upcomingMatchQuery = useUpcomingMatch(user?.id);
 
   const [selectedFilter, setSelectedFilter] = useState<MatchFilter>("all");

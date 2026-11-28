@@ -8,39 +8,49 @@ import { colors } from "@/theme";
 interface MatchDetailsFooterProps {
   match: MatchDetails;
   onReserve: () => void;
+  onViewTicket: () => void;
+  isReserved?: boolean;
   loading?: boolean;
 }
 
 export default function MatchDetailsFooter({
   match,
   onReserve,
+  onViewTicket,
+  isReserved = false,
   loading = false,
 }: MatchDetailsFooterProps) {
   const { t } = useTranslation();
   const isFull = match.players >= match.capacity;
 
+  const handlePress = isReserved ? onViewTicket : onReserve;
+
   return (
     <View className="flex-row items-center gap-4 border-t border-border bg-background-surface px-5 pt-4 pb-9">
-      <View className="flex-1 gap-1">
-        <AppText variant="body-sm" color={colors.text.secondary}>
-          {t("matches.details.pricePerPlayer")}
-        </AppText>
+      {!isReserved && (
+        <View className="flex-1 gap-1">
+          <AppText variant="body-sm" color={colors.text.secondary}>
+            {t("matches.details.pricePerPlayer")}
+          </AppText>
 
-        <AppText variant="headline-md" color={colors.primary.DEFAULT}>
-          {match.price} TND
-        </AppText>
-      </View>
+          <AppText variant="headline-md" color={colors.primary.DEFAULT}>
+            {match.price} TND
+          </AppText>
+        </View>
+      )}
 
       <View className="flex-1">
         <Button
-          onPress={onReserve}
-          disabled={isFull}
+          onPress={handlePress}
+          disabled={!isReserved && isFull}
           loading={loading}
           fullWidth
         >
-          {isFull
-            ? t("matches.details.matchFull")
-            : t("matches.details.reserve")}
+          {isReserved
+            ? t("matches.viewTicket")
+            : isFull
+              ? t("matches.details.matchFull")
+              : t("matches.details.reserve")}
         </Button>
       </View>
     </View>

@@ -25,7 +25,7 @@ const MATCH_SELECT = `
   )
 `;
 
-function mapMatch(data: any, players: number): Match {
+function mapMatch(data: any, players: number, isReserved = false): Match {
   const start = new Date(data.starts_at);
   const end = new Date(data.ends_at);
 
@@ -36,7 +36,7 @@ function mapMatch(data: any, players: number): Match {
   return {
     id: data.id,
     title_fr: data.title_fr,
-    title_ar: data.title_ar,
+    title_ar: data.title_ar ?? "",
     venue: data.pitches?.venues?.name ?? data.pitches?.name ?? "",
     location: data.pitches?.venues?.city ?? "",
     date: [
@@ -61,6 +61,7 @@ function mapMatch(data: any, players: number): Match {
     organizer: data.organizer?.full_name ?? "",
     status: isFull ? "full" : "available",
     action: isFull ? "waitlist" : "join",
+    isReserved,
   };
 }
 
@@ -87,7 +88,27 @@ async function getConfirmedPlayers(
   return counts;
 }
 
-export async function getHomeMatches(): Promise<Match[]> {
+async function getUserReservedMatchIds(
+  matchIds: string[],
+  userId?: string,
+): Promise<Set<string>> {
+  if (!userId || matchIds.length === 0) {
+    return new Set();
+  }
+
+  const { data, error } = await supabase
+    .from("reservations")
+    .select("match_id")
+    .eq("player_id", userId)
+    .eq("status", "confirmed")
+    .in("match_id", matchIds);
+
+  if (error) throw error;
+
+  return new Set((data ?? []).map((reservation) => reservation.match_id));
+}
+
+export async function getHomeMatches(userId?: string): Promise<Match[]> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -101,9 +122,16 @@ export async function getHomeMatches(): Promise<Match[]> {
   if (error) throw error;
 
   const matches = data ?? [];
-  const counts = await getConfirmedPlayers(matches.map((match) => match.id));
+  const matchIds = matches.map((match) => match.id);
 
-  return matches.map((match) => mapMatch(match, counts.get(match.id) ?? 0));
+  const [counts, reservedMatchIds] = await Promise.all([
+    getConfirmedPlayers(matchIds),
+    getUserReservedMatchIds(matchIds, userId),
+  ]);
+
+  return matches.map((match) =>
+    mapMatch(match, counts.get(match.id) ?? 0, reservedMatchIds.has(match.id)),
+  );
 }
 
 export async function getUpcomingMatch(userId: string): Promise<Match | null> {
@@ -137,5 +165,5 @@ export async function getUpcomingMatch(userId: string): Promise<Match | null> {
 
   const counts = await getConfirmedPlayers([match.id]);
 
-  return mapMatch(match, counts.get(match.id) ?? 0);
+  return mapMatch(match, counts.get(match.id) ?? 0, true);
 }

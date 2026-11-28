@@ -13,12 +13,14 @@ interface MatchCardProps {
   match: Match;
   onPress?: (match: Match) => void;
   mode?: MatchCardMode;
+  isReserved?: boolean;
 }
 
 export default function MatchCard({
   match,
   onPress,
   mode = "available",
+  isReserved = false,
 }: MatchCardProps) {
   const { t } = useTranslation();
 
@@ -29,6 +31,10 @@ export default function MatchCard({
   const isFull = match.status === "full";
   const isUpcoming = mode === "upcoming";
   const isHistory = mode === "history";
+
+  // Vérifie la réservation depuis la donnée du match ou la prop.
+  const isMatchReserved = isReserved || Boolean(match.isReserved);
+
   const progress = Math.min((match.players / match.capacity) * 100, 100);
 
   const actionLabels = {
@@ -45,7 +51,7 @@ export default function MatchCard({
 
   const action = match.action ?? "reserve";
 
-  // Historical card — neutral design
+  // Historical card
   if (isHistory) {
     return (
       <Card variant="elevated" padding="md" className={`gap-${spacing.s4}`}>
@@ -161,7 +167,7 @@ export default function MatchCard({
     );
   }
 
-  // Available and upcoming cards — existing design
+  // Available and upcoming cards
   return (
     <Card variant="elevated" padding="md" className="gap-4">
       <AppRow justify="space-between" align="flex-start" gap={spacing.s3}>
@@ -231,6 +237,7 @@ export default function MatchCard({
                 isFull ? "bg-status-error" : "bg-secondary"
               }`}
             />
+
             <AppText
               variant="label-md"
               color={isFull ? colors.status.error : colors.secondary.DEFAULT}
@@ -279,25 +286,48 @@ export default function MatchCard({
           onPress={() => onPress?.(match)}
           disabled={!onPress}
           className={`flex-row items-center gap-2 rounded-full px-4 py-3 ${
-            isUpcoming || !isFull ? "bg-primary" : "bg-background-subtle"
+            isUpcoming
+              ? "bg-primary"
+              : isMatchReserved
+                ? "bg-background-accent"
+                : isFull
+                  ? "bg-background-subtle"
+                  : "bg-primary"
           }`}
         >
           <Ionicons
-            name={isUpcoming ? "ticket-outline" : actionIcons[action]}
+            name={
+              isUpcoming
+                ? "ticket-outline"
+                : isMatchReserved
+                  ? "checkmark-circle"
+                  : actionIcons[action]
+            }
             size={16}
             color={
-              isFull && !isUpcoming ? colors.status.error : colors.text.inverse
+              isMatchReserved
+                ? colors.secondary.dark
+                : isFull && !isUpcoming
+                  ? colors.status.error
+                  : colors.text.inverse
             }
           />
+
           <AppText
             variant="label-md"
             color={
-              isFull && !isUpcoming
-                ? colors.primary.DEFAULT
-                : colors.text.inverse
+              isMatchReserved
+                ? colors.secondary.dark
+                : isFull && !isUpcoming
+                  ? colors.primary.DEFAULT
+                  : colors.text.inverse
             }
           >
-            {isUpcoming ? t("matches.viewTicket") : t(actionLabels[action])}
+            {isUpcoming
+              ? t("matches.viewTicket")
+              : isMatchReserved
+                ? t("matches.reserved")
+                : t(actionLabels[action])}
           </AppText>
         </Pressable>
       </AppRow>

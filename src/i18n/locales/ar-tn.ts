@@ -138,6 +138,7 @@ const arTN = {
     errorTitle: "ما نجّمنّاش نحمّلو الماتشات",
     errorDescription: "صار مشكل. تثبّت من الاتصال بالإنترنت وعاود جرّب.",
     retry: "عاود جرّب",
+    reserved: "تم الحجز",
     details: {
       notFound: "الماتش موش موجود",
       notFoundDescription: "الماتش هذا موش موجود ولا ما عادش متوفر.",

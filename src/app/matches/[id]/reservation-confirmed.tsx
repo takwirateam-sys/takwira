@@ -3,15 +3,15 @@ import { useLocalSearchParams } from "expo-router";
 import ReservationConfirmationScreen from "@/features/reservations/screens/ReservationConfirmationScreen";
 
 export default function ReservationConfirmedRoute() {
-  const { id, source } = useLocalSearchParams<{
+  const { id, showBackButton } = useLocalSearchParams<{
     id: string;
-    source?: string;
+    showBackButton?: string;
   }>();
 
   return (
     <ReservationConfirmationScreen
       matchId={id}
-      showBackButton={source === "my-matches"}
+      showBackButton={showBackButton === "true"}
     />
   );
 }

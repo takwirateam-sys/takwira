@@ -176,6 +176,7 @@ const fr = {
     screenTitle: "Matchs",
     availableTab: "Disponibles",
     myMatchesTab: "Mes matchs",
+    reserved: "Réservé",
     noMyMatchesTitle: "Aucun match réservé",
     noMyMatchesDescription: "Tes prochains matchs réservés apparaîtront ici.",
     filters: {

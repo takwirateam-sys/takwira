@@ -9,7 +9,9 @@ import MatchDetailsHero from "@/features/matches/components/details/MatchDetails
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
 import MatchParticipantsSection from "@/features/matches/components/details/MatchParticipantsSection";
 import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
+import { useConfirmedReservation } from "@/features/reservations/hooks/useConfirmedReservation";
 import { useCreateReservation } from "@/features/reservations/hooks/useCreateReservation";
+import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
 
 interface MatchDetailsScreenProps {
@@ -20,19 +22,27 @@ export default function MatchDetailsScreen({
   matchId,
 }: MatchDetailsScreenProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
-  const { data: match, isLoading, isError, refetch } = useMatchDetails(matchId);
+  const matchQuery = useMatchDetails(matchId);
+
+  const reservationQuery = useConfirmedReservation(matchId, user?.id);
 
   const createReservation = useCreateReservation();
 
+  const match = matchQuery.data;
+  const reservation = reservationQuery.data;
+  const isReserved = Boolean(reservation);
+
   const handleReserve = async () => {
+    if (isReserved || !match) return;
+
     try {
       await createReservation.mutateAsync(matchId);
+
       router.push({
         pathname: "/matches/[id]/reservation-confirmed",
-        params: {
-          id: matchId,
-        },
+        params: { id: matchId },
       });
     } catch {
       Alert.alert(
@@ -40,6 +50,23 @@ export default function MatchDetailsScreen({
         t("reservations.errors.createFailed"),
       );
     }
+  };
+
+  const handleViewTicket = () => {
+    router.push({
+      pathname: "/matches/[id]/reservation-confirmed",
+      params: { id: matchId, showBackButton: "true" },
+    });
+  };
+
+  const isLoading =
+    matchQuery.isLoading || (Boolean(user?.id) && reservationQuery.isLoading);
+
+  const isError = matchQuery.isError || reservationQuery.isError;
+
+  const handleRetry = () => {
+    if (matchQuery.isError) void matchQuery.refetch();
+    if (reservationQuery.isError) void reservationQuery.refetch();
   };
 
   return (
@@ -54,10 +81,12 @@ export default function MatchDetailsScreen({
         paddingVertical: 12,
       }}
       footer={
-        match ? (
+        match && !isLoading && !isError ? (
           <MatchDetailsFooter
             match={match}
+            isReserved={isReserved}
             onReserve={handleReserve}
+            onViewTicket={handleViewTicket}
             loading={createReservation.isPending}
           />
         ) : undefined
@@ -74,7 +103,7 @@ export default function MatchDetailsScreen({
               {t("common.errors.generic")}
             </AppText>
 
-            <Pressable onPress={() => void refetch()}>
+            <Pressable onPress={handleRetry}>
               <AppText variant="label-md" color={colors.primary.DEFAULT}>
                 {t("common.actions.retry")}
               </AppText>
