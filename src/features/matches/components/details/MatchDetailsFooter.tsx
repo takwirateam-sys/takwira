@@ -34,7 +34,7 @@ export default function MatchDetailsFooter({
           </AppText>
 
           <AppText variant="headline-md" color={colors.primary.DEFAULT}>
-            {match.price} TND
+            {t("common.priceAmount", { amount: match.price })}
           </AppText>
         </View>
       )}
@@ -46,7 +46,7 @@ export default function MatchDetailsFooter({
           loading={loading}
           fullWidth
         >
-          {isReserved
+          {isReserved && !loading
             ? t("matches.viewTicket")
             : isFull
               ? t("matches.details.matchFull")

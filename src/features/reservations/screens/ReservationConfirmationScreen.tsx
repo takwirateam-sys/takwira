@@ -1,13 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Linking, Pressable, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  View,
+} from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
 import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import ReservationTicket from "@/features/reservations/components/ReservationTicket";
+import { useCancelReservation } from "@/features/reservations/hooks/useCancelReservation";
 import { useConfirmedReservation } from "@/features/reservations/hooks/useConfirmedReservation";
 import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
@@ -23,12 +30,16 @@ export default function ReservationConfirmationScreen({
 }: Props) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+
   const matchQuery = useMatchDetails(matchId);
   const reservationQuery = useConfirmedReservation(matchId, user?.id);
   const profileQuery = useProfile(user?.id);
+  const cancelReservationMutation = useCancelReservation();
+
   const match = matchQuery.data;
   const reservation = reservationQuery.data;
   const playerName = profileQuery.data?.full_name?.trim();
+
   const header = showBackButton ? (
     <Pressable
       onPress={() => router.back()}
@@ -38,14 +49,63 @@ export default function ReservationConfirmationScreen({
     >
       <Ionicons
         name={
-          i18n.resolvedLanguage?.startsWith("ar") ? "arrow-forward" : "arrow-back"
+          i18n.resolvedLanguage?.startsWith("ar")
+            ? "arrow-forward"
+            : "arrow-back"
         }
         size={21}
         color={colors.primary.DEFAULT}
       />
     </Pressable>
   ) : undefined;
-  const headerContainerStyle = { paddingHorizontal: 20, paddingVertical: 12 };
+
+  const headerContainerStyle = {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  };
+
+  const handleCancelReservation = () => {
+    if (!reservation || cancelReservationMutation.isPending) return;
+
+    Alert.alert(
+      t("reservations.cancelConfirmTitle"),
+      t("reservations.cancelConfirmMessage"),
+      [
+        {
+          text: t("reservations.keepReservation"),
+          style: "cancel",
+        },
+        {
+          text: t("reservations.confirmCancel"),
+          style: "destructive",
+          onPress: () => {
+            router.replace("/(tabs)/matches");
+            cancelReservationMutation.mutate(reservation.id, {
+              onSuccess: () => {
+                Alert.alert(
+                  t("reservations.cancelSuccessTitle"),
+                  t("reservations.cancelSuccessMessage"),
+                  [
+                    {
+                      text:
+                        t("common.actions.retry") === "Réessayer" ? "OK" : "OK",
+                      onPress: () => router.replace("/(tabs)/matches"),
+                    },
+                  ],
+                );
+              },
+              onError: () => {
+                Alert.alert(
+                  t("reservations.cancelErrorTitle"),
+                  t("reservations.cancelErrorMessage"),
+                );
+              },
+            });
+          },
+        },
+      ],
+    );
+  };
 
   if (
     user &&
@@ -144,7 +204,7 @@ export default function ReservationConfirmationScreen({
           </AppText>
         </View>
 
-        {/* Detachable reservation ticket */}
+        {/* Reservation ticket */}
         <ReservationTicket
           match={match}
           reservation={reservation}
@@ -173,6 +233,21 @@ export default function ReservationConfirmationScreen({
             }
           >
             {t("reservations.addToCalendar")}
+          </Button>
+
+          <Button
+            fullWidth
+            variant="error"
+            onPress={handleCancelReservation}
+            disabled={cancelReservationMutation.isPending}
+            loading={cancelReservationMutation.isPending}
+            icon={
+              <Ionicons name="close-circle-outline" size={19} color="#DC2626" />
+            }
+          >
+            {cancelReservationMutation.isPending
+              ? t("reservations.cancelling")
+              : t("reservations.cancel")}
           </Button>
 
           <Pressable

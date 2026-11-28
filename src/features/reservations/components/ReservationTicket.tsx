@@ -161,7 +161,9 @@ export default function ReservationTicket({
 
           <View className="items-end gap-0.5">
             <AppText variant="headline-md" color={colors.secondary.dark}>
-              {reservation.price_millimes / 1000} DT
+              {t("common.priceAmount", {
+                amount: reservation.price_millimes / 1000,
+              })}
             </AppText>
             <AppText variant="body-sm" color={colors.text.secondary}>
               {t(

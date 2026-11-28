@@ -109,7 +109,7 @@ export default function MatchCard({
 
             <AppRow align="center" gap={1}>
               <AppText variant="headline-sm" color={colors.text.primary}>
-                {match.price} DT
+                {t("common.priceAmount", { amount: match.price })}
               </AppText>
               <AppText variant="body-sm" color={colors.text.secondary}>
                 {t("matches.paid")}
@@ -200,7 +200,7 @@ export default function MatchCard({
 
         <View className="items-end gap-0.5">
           <AppText variant="headline-sm" color={colors.primary.DEFAULT}>
-            {match.price} DT
+            {t("common.priceAmount", { amount: match.price })}
           </AppText>
           <AppText variant="body-sm" color={colors.text.secondary}>
             {t("matches.perPlayer")}

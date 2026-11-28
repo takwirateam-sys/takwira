@@ -47,3 +47,18 @@ export async function createMatchReservation(
 
   return data as Reservation;
 }
+export async function cancelMatchReservation(
+  reservationId: string,
+): Promise<Reservation> {
+  const { data, error } = await supabase.rpc("cancel_match_reservation", {
+    p_reservation_id: reservationId,
+  });
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new Error("Reservation cancellation failed");
+  }
+
+  return data as Reservation;
+}

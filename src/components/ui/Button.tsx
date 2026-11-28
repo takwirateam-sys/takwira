@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import type { PressableProps } from "react-native";
 import { ActivityIndicator, Pressable, Text } from "react-native";
 
-type ButtonVariant = "primary" | "secondary" | "inverted" | "outlined";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "inverted"
+  | "outlined"
+  | "error";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends Omit<PressableProps, "children" | "disabled"> {
@@ -15,19 +20,19 @@ interface ButtonProps extends Omit<PressableProps, "children" | "disabled"> {
   fullWidth?: boolean;
   icon?: ReactNode;
 }
-
 const variantStyles: Record<ButtonVariant, string> = {
   primary: "bg-primary",
   secondary: "bg-white border border-primary",
   inverted: "bg-white",
   outlined: "bg-transparent border border-primary",
+  error: "bg-red-50 border border-red-200",
 };
-
 const textStyles: Record<ButtonVariant, string> = {
   primary: "text-white",
   secondary: "text-primary",
   inverted: "text-primary",
   outlined: "text-primary",
+  error: "text-red-600",
 };
 
 const indicatorColors: Record<ButtonVariant, string> = {
@@ -35,8 +40,8 @@ const indicatorColors: Record<ButtonVariant, string> = {
   secondary: colors.primary.DEFAULT,
   inverted: colors.primary.DEFAULT,
   outlined: colors.primary.DEFAULT,
+  error: "#DC2626",
 };
-
 const sizeStyles: Record<ButtonSize, string> = {
   sm: "h-12 px-4",
   md: "h-12 px-5",

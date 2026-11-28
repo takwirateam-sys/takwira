@@ -69,7 +69,7 @@ export default function MatchDetailsInfo({ match }: MatchDetailsInfoProps) {
             {t("matches.details.price")}
           </AppText>
           <AppText variant="headline-sm" color={colors.secondary.DEFAULT}>
-            {match.price} DT
+            {t("common.priceAmount", { amount: match.price })}
           </AppText>
           <AppText variant="body-sm" color={colors.text.secondary}>
             {t("matches.details.paymentOnSite")}

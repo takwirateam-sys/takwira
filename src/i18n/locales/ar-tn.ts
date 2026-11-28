@@ -1,6 +1,7 @@
 const arTN = {
   common: {
     back: "رجوع",
+    priceAmount: "{{amount}} د.ت",
     tabs: {
       home: "الرئيسية",
       matches: "الماتشات",
@@ -218,6 +219,18 @@ const arTN = {
       notFound: "ما لقيناش حجز مؤكّد.",
       createFailed: "تعذّر تأكيد حجزك. يرجى المحاولة مرة أخرى.",
     },
+    cancel: "إلغاء الحجز متاعي",
+    cancelling: "جاري إلغاء الحجز...",
+    cancelConfirmTitle: "تحب تلغي الحجز؟",
+    cancelConfirmMessage:
+      "متأكد اللي تحب تلغي الحجز متاعك؟ البلاصة متاعك باش تولّي متوفرة للاعب آخر.",
+    keepReservation: "نحتفظ بالبلاصة متاعي",
+    confirmCancel: "أكّد الإلغاء",
+    cancelSuccessTitle: "تم إلغاء الحجز",
+    cancelSuccessMessage: "تلغى الحجز متاعك بنجاح. البلاصة متاعك ولات متوفرة.",
+    cancelErrorTitle: "ما نجّمنّاش نلغيو الحجز",
+    cancelErrorMessage:
+      "صار مشكل أثناء إلغاء الحجز. تثبّت من الإنترنت وعاود حاول.",
   },
 };
 

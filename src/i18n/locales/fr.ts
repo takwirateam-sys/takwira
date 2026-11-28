@@ -1,6 +1,7 @@
 const fr = {
   common: {
     back: "Retour",
+    priceAmount: "{{amount}} TND",
     tabs: {
       home: "Accueil",
       matches: "Matchs",
@@ -225,6 +226,19 @@ const fr = {
       createFailed:
         "Impossible de confirmer votre réservation. Veuillez réessayer.",
     },
+    cancel: "Annuler ma réservation",
+    cancelling: "Annulation en cours...",
+    cancelConfirmTitle: "Annuler la réservation ?",
+    cancelConfirmMessage:
+      "Es-tu sûr de vouloir annuler ta réservation ? Cette action libérera ta place pour un autre joueur.",
+    keepReservation: "Garder ma place",
+    confirmCancel: "Confirmer l'annulation",
+    cancelSuccessTitle: "Réservation annulée",
+    cancelSuccessMessage:
+      "Ta réservation a bien été annulée. Ta place est maintenant disponible.",
+    cancelErrorTitle: "Annulation impossible",
+    cancelErrorMessage:
+      "Nous n'avons pas pu annuler ta réservation. Vérifie ta connexion et réessaie.",
   },
 };
 
