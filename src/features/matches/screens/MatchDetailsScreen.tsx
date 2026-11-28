@@ -12,7 +12,7 @@ import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
 import { useConfirmedReservation } from "@/features/reservations/hooks/useConfirmedReservation";
 import { useCreateReservation } from "@/features/reservations/hooks/useCreateReservation";
 import { useAuth } from "@/providers/AuthProvider";
-import { colors } from "@/theme";
+import { colors, spacing } from "@/theme";
 
 interface MatchDetailsScreenProps {
   matchId: string;
@@ -77,8 +77,8 @@ export default function MatchDetailsScreen({
       edges={[]}
       headerBackgroundColor={colors.background.surface}
       headerContainerStyle={{
-        paddingHorizontal: 20,
-        paddingVertical: 12,
+        paddingHorizontal: 2 * spacing.s10,
+        paddingVertical: 2 * spacing.s8,
       }}
       footer={
         match && !isLoading && !isError ? (

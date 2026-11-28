@@ -23,7 +23,7 @@ export default function MatchDetailsFooter({
   const { t } = useTranslation();
   const isFull = match.players >= match.capacity;
 
-  const handlePress = isReserved ? onViewTicket : onReserve;
+  const handlePress = isReserved && !loading ? onViewTicket : onReserve;
 
   return (
     <View className="flex-row items-center gap-4 border-t border-border bg-background-surface px-5 pt-4 pb-9">

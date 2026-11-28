@@ -79,28 +79,8 @@ export default function ReservationConfirmationScreen({
           text: t("reservations.confirmCancel"),
           style: "destructive",
           onPress: () => {
+            cancelReservationMutation.mutate(reservation.id);
             router.replace("/(tabs)/matches");
-            cancelReservationMutation.mutate(reservation.id, {
-              onSuccess: () => {
-                Alert.alert(
-                  t("reservations.cancelSuccessTitle"),
-                  t("reservations.cancelSuccessMessage"),
-                  [
-                    {
-                      text:
-                        t("common.actions.retry") === "Réessayer" ? "OK" : "OK",
-                      onPress: () => router.replace("/(tabs)/matches"),
-                    },
-                  ],
-                );
-              },
-              onError: () => {
-                Alert.alert(
-                  t("reservations.cancelErrorTitle"),
-                  t("reservations.cancelErrorMessage"),
-                );
-              },
-            });
           },
         },
       ],
