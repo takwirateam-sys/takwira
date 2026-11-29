@@ -1,8 +1,10 @@
 import type {
-    PlayerPosition,
-    PlayerSkillLevel,
+  PlayerPosition,
+  PlayerSkillLevel,
 } from "@/features/profile/player-profile.types";
 import { supabase } from "@/libs/supabase";
+
+export type UserRole = "player" | "organizer" | "coach" | "admin";
 
 export interface UserProfile {
   id: string;
@@ -10,10 +12,11 @@ export interface UserProfile {
   avatar_path: string | null;
   position: PlayerPosition;
   skill_level: PlayerSkillLevel;
-  role: "player" | "coach";
+  roles: UserRole[];
   is_admin: boolean;
   is_player: boolean;
   is_coach: boolean;
+  is_organizer: boolean;
 }
 
 interface SaveProfileInput {
@@ -26,26 +29,37 @@ interface SaveProfileInput {
 
 const AVATAR_BUCKET = "avatars";
 
-const mapDataToUserProfile = (data: any): UserProfile => ({
-  id: data.id,
-  full_name: data.full_name,
-  avatar_path: data.avatar_path,
-  position: data.position,
-  skill_level: data.skill_level,
-  role: data.is_player ? "player" : data.is_coach ? "coach" : "player",
-  is_admin: data.is_admin,
-  is_player: data.is_player,
-  is_coach: data.is_coach,
-});
+const mapDataToUserProfile = (data: any): UserProfile => {
+  const roles: UserRole[] = [];
+
+  if (data.is_player) roles.push("player");
+  if (data.is_organizer) roles.push("organizer");
+  if (data.is_coach) roles.push("coach");
+  if (data.is_admin) roles.push("admin");
+
+  return {
+    id: data.id,
+    full_name: data.full_name,
+    avatar_path: data.avatar_path,
+    position: data.position,
+    skill_level: data.skill_level,
+    roles,
+    is_admin: data.is_admin,
+    is_player: data.is_player,
+    is_coach: data.is_coach,
+    is_organizer: data.is_organizer,
+  };
+};
 
 export async function getMyProfile(
   userId?: string,
 ): Promise<UserProfile | null> {
   if (!userId) return null;
+
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_admin",
+      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin",
     )
     .eq("id", userId)
     .maybeSingle();
@@ -63,13 +77,14 @@ export function isProfileComplete(
     profile.full_name?.trim() &&
     profile.position &&
     profile.skill_level &&
-    profile.role,
+    profile.roles.length > 0,
   );
 }
 
 async function uploadAvatar(userId: string, uri: string): Promise<string> {
   const extension = uri.split(".").pop()?.split("?")[0] || "jpg";
   const safeExtension = extension.toLowerCase();
+
   const contentType =
     safeExtension === "png"
       ? "image/png"
@@ -115,8 +130,6 @@ export async function saveMyProfile({
   skillLevel,
   photoUri,
 }: SaveProfileInput): Promise<UserProfile> {
-  // Fetch the existing profile to preserve its role
-  // and avatar if no new photo is selected.
   const existingProfile = await getMyProfile(userId);
 
   let avatarPath = existingProfile?.avatar_path ?? null;
@@ -138,11 +151,10 @@ export async function saveMyProfile({
       { onConflict: "id" },
     )
     .select(
-      "id, full_name, avatar_path, position, skill_level, is_player, is_coach",
+      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin",
     )
     .single();
-  console.log(data);
-  console.log(error);
+
   if (error) throw error;
 
   return mapDataToUserProfile(data);

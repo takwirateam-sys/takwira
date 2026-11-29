@@ -39,4 +39,11 @@ export const colors = {
     error: "#DC3545",
     warning: "#E5A000",
   },
+
+  organizer: {
+    background: "#F6F8F5",
+    completed: "#64748B",
+    inProgress: "#16A34A",
+    reception: "#D97706",
+  },
 } as const;

@@ -203,29 +203,7 @@ export default function ReservationTicket({
             }}
           >
             <QRCode
-              value={JSON.stringify({
-                reference: reservation.reference,
-                match: {
-                  id: match.id,
-                  title: match.title,
-                  date: match.date,
-                  startTime: match.startTime,
-                  endTime: match.endTime,
-                  venue: match.venue,
-                  pitch: match.pitchName,
-                  address: match.address,
-                  format: match.format,
-                },
-                player: {
-                  name: playerName,
-                },
-                reservation: {
-                  price: reservation.price_millimes / 1000,
-                  currency: "TND",
-                  paymentMethod: match.paymentMethod,
-                  status: reservation.status,
-                },
-              })}
+              value={reservation.player_id}
               size={150}
               backgroundColor={colors.background.surface}
               enableLinearGradient

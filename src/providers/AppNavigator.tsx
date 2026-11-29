@@ -34,7 +34,7 @@ export function AppNavigator() {
       {/* Public routes */}
       <Stack.Screen name="index" />
       <Stack.Screen name="verify-phone" />
-
+      <Stack.Screen name="(organizer)" />
       {/* Profile creation or modification */}
       <Stack.Protected guard={isDevPreview || !!user}>
         <Stack.Screen name="create-profile" />

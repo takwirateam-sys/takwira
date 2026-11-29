@@ -28,6 +28,10 @@ export default function Index() {
     return <PhoneEntryScreen />;
   }
 
+  if (profile?.is_organizer) {
+    return <Redirect href="/(organizer)/home" />;
+  }
+
   if (!isProfileComplete(profile ?? null)) {
     return <Redirect href="/create-profile" />;
   }

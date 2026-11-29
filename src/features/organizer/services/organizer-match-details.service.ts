@@ -1,0 +1,119 @@
+import type {
+    OrganizerMatchDetails,
+    OrganizerMatchPlayer,
+} from "@/features/organizer/types/organizer-match-details.types";
+import { supabase } from "@/libs/supabase";
+
+export async function getOrganizerMatchDetails(
+  matchId: string,
+  organizerId: string,
+): Promise<OrganizerMatchDetails> {
+  const { data, error } = await supabase
+    .from("matches")
+    .select(
+      `
+      id,
+      title_fr,
+      title_ar,
+      starts_at,
+      ends_at,
+      format,
+      capacity,
+      price_millimes,
+      status,
+      pitches!matches_pitch_id_fkey (
+        name,
+        venues!pitches_venue_id_fkey (
+          name,
+          address,
+          city
+        )
+      ),
+      reservations (
+        id,
+        reference,
+        status,
+        player:profiles!reservations_player_id_fkey (
+          id,
+          full_name,
+          avatar_path,
+          position,
+          skill_level
+        )
+      )
+    `,
+    )
+    .eq("id", matchId)
+    .eq("organizer_id", organizerId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new Error("Match introuvable ou accès non autorisé.");
+  }
+
+  const pitch = Array.isArray(data.pitches) ? data.pitches[0] : data.pitches;
+
+  const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
+
+  const players: OrganizerMatchPlayer[] = (data.reservations ?? [])
+    .filter((reservation) => reservation.status === "confirmed")
+    .flatMap((reservation) => {
+      const player = Array.isArray(reservation.player)
+        ? reservation.player[0]
+        : reservation.player;
+
+      if (!player) return [];
+
+      const avatarUrl = player.avatar_path
+        ? supabase.storage.from("avatars").getPublicUrl(player.avatar_path).data
+            .publicUrl
+        : null;
+
+      return [
+        {
+          id: player.id,
+          reservationId: reservation.id,
+          reference: reservation.reference,
+          fullName: player.full_name,
+          avatarUrl,
+          position: player.position,
+          skillLevel: player.skill_level,
+        },
+      ];
+    });
+
+  const start = new Date(data.starts_at);
+  const end = new Date(data.ends_at);
+
+  return {
+    id: data.id,
+    title: data.title_fr,
+    titleAr: data.title_ar,
+    venue: venue?.name ?? "",
+    pitch: pitch?.name ?? "",
+    city: venue?.city ?? "",
+    address: venue?.address ?? "",
+    startsAt: data.starts_at,
+    endsAt: data.ends_at,
+    dateLabel: start.toLocaleDateString("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }),
+    startTime: start.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    endTime: end.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    format: data.format,
+    capacity: data.capacity,
+    priceMillimes: data.price_millimes,
+    status: data.status,
+    players,
+  };
+}
