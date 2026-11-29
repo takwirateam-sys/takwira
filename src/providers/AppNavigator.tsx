@@ -12,8 +12,6 @@ export function AppNavigator() {
     isError,
   } = useProfile(user?.id);
 
-  // Pendant le chargement, on évite de retirer prématurément les routes.
-  // Les permissions définitives sont appliquées dès que le profil est disponible.
   const organizerGuard =
     !!user && (profileLoading || (!isError && !!profile?.is_organizer));
 
@@ -24,21 +22,17 @@ export function AppNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      {/* Routes publiques */}
       <Stack.Screen name="index" />
       <Stack.Screen name="verify-phone" />
 
-      {/* Routes accessibles aux utilisateurs connectés */}
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="create-profile" />
       </Stack.Protected>
 
-      {/* Espace organisateur exclusivement */}
       <Stack.Protected guard={organizerGuard}>
-        <Stack.Screen name="(organizer)" />
+        <Stack.Screen name="organizer" />
       </Stack.Protected>
 
-      {/* Espace joueur exclusivement */}
       <Stack.Protected guard={playerGuard}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="matches/[id]" />

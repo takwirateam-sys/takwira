@@ -133,7 +133,7 @@ export default function OrganizerHomeScreen() {
                 match={match}
                 onManage={(matchId) =>
                   router.push({
-                    pathname: "/(organizer)/matches/[id]",
+                    pathname: "/organizer/matches/[id]",
                     params: { id: matchId },
                   })
                 }

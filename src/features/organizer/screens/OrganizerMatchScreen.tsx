@@ -37,7 +37,7 @@ export default function OrganizerMatchScreen() {
       await live.start.mutateAsync();
 
       router.push({
-        pathname: "/(organizer)/matches/[id]/live",
+        pathname: "/organizer/matches/[id]/live",
         params: { id: matchId },
       });
     } catch (error) {
@@ -100,7 +100,7 @@ export default function OrganizerMatchScreen() {
               fullWidth
               onPress={() =>
                 router.push({
-                  pathname: "/(organizer)/matches/[id]/scanner",
+                  pathname: "/organizer/matches/[id]/scanner",
                   params: { id: matchId },
                 })
               }
@@ -127,7 +127,7 @@ export default function OrganizerMatchScreen() {
                 fullWidth
                 onPress={() =>
                   router.push({
-                    pathname: "/(organizer)/matches/[id]/live",
+                    pathname: "/organizer/matches/[id]/live",
                     params: { id: matchId },
                   })
                 }

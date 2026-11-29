@@ -43,7 +43,7 @@ export default function Index() {
   }
 
   if (profile?.is_organizer) {
-    return <Redirect href="/(organizer)/home" />;
+    return <Redirect href="/organizer/home" />;
   }
 
   if (profile?.is_player) {
