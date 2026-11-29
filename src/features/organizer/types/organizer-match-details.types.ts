@@ -26,4 +26,21 @@ export interface OrganizerMatchDetails {
   priceMillimes: number;
   status: string;
   players: OrganizerMatchPlayer[];
+  scoreA: number;
+  scoreB: number;
+  startedAt: string | null;
+  finishedAt: string | null;
+  pausedAt: string | null;
+  resumedAt: string | null;
+  elapsedSeconds: number;
+  goals: OrganizerMatchGoal[];
+}
+
+export interface OrganizerMatchGoal {
+  id: string;
+  playerId: string;
+  playerName: string;
+  side: "a" | "b";
+  minute: number;
+  createdAt: string;
 }

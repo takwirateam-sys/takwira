@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
     ActivityIndicator,
+    Alert,
     Pressable,
     RefreshControl,
     View,
@@ -12,6 +13,7 @@ import OrganizerMatchHeader from "@/features/organizer/components/OrganizerMatch
 import OrganizerMatchInfo from "@/features/organizer/components/OrganizerMatchInfo";
 import OrganizerMatchPlayers from "@/features/organizer/components/OrganizerMatchPlayers";
 import { useOrganizerMatchDetails } from "@/features/organizer/hooks/useOrganizerMatchDetails";
+import { useOrganizerMatchLive } from "@/features/organizer/hooks/useOrganizerMatchLive";
 import { useAuth } from "@/providers/AuthProvider";
 import { colors, spacing } from "@/theme";
 
@@ -21,13 +23,31 @@ export default function OrganizerMatchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
 
-  const matchQuery = useOrganizerMatchDetails(
-    typeof id === "string" ? id : undefined,
-    user?.id,
-  );
+  const matchId = typeof id === "string" ? id : "";
 
+  const matchQuery = useOrganizerMatchDetails(matchId, user?.id);
+  const live = useOrganizerMatchLive(matchId, user?.id ?? "");
+  console.log("live", live);
   const handleRefresh = async () => {
     await matchQuery.refetch();
+  };
+
+  const handleStartMatch = async () => {
+    try {
+      await live.start.mutateAsync();
+
+      router.push({
+        pathname: "/(organizer)/matches/[id]/live",
+        params: { id: matchId },
+      });
+    } catch (error) {
+      Alert.alert(
+        "Erreur",
+        error instanceof Error
+          ? error.message
+          : "Impossible de démarrer le match.",
+      );
+    }
   };
 
   return (
@@ -81,14 +101,40 @@ export default function OrganizerMatchScreen() {
               onPress={() =>
                 router.push({
                   pathname: "/(organizer)/matches/[id]/scanner",
-                  params: { id },
+                  params: { id: matchId },
                 })
               }
             >
               {t("organizer.scanner.open")}
             </Button>
+
             <OrganizerMatchInfo match={matchQuery.data} />
+
             <OrganizerMatchPlayers players={matchQuery.data.players} />
+
+            {!matchQuery.data.startedAt && !matchQuery.data.finishedAt ? (
+              <Button
+                fullWidth
+                disabled={live.start.isPending}
+                onPress={() => void handleStartMatch()}
+              >
+                {live.start.isPending ? "Démarrage..." : "Démarrer le match"}
+              </Button>
+            ) : null}
+
+            {matchQuery.data.startedAt && !matchQuery.data.finishedAt ? (
+              <Button
+                fullWidth
+                onPress={() =>
+                  router.push({
+                    pathname: "/(organizer)/matches/[id]/live",
+                    params: { id: matchId },
+                  })
+                }
+              >
+                Revenir au match en direct
+              </Button>
+            ) : null}
           </>
         )}
       </View>

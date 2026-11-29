@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
+import { View } from "react-native";
 
-import { APP_ENTRY_ROUTE } from "@/config/app-entry";
+import { AppText, Button } from "@/components/ui";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { isProfileComplete } from "@/features/profile/services/profileService";
 import { useAuth } from "@/providers/AuthProvider";
@@ -14,11 +15,8 @@ export default function Index() {
     data: profile,
     isLoading: profileLoading,
     isError,
+    refetch,
   } = useProfile(user?.id);
-
-  if (__DEV__ && APP_ENTRY_ROUTE !== "/") {
-    return <Redirect href={APP_ENTRY_ROUTE} />;
-  }
 
   if (authLoading || (user && profileLoading)) {
     return null;
@@ -28,13 +26,29 @@ export default function Index() {
     return <PhoneEntryScreen />;
   }
 
-  if (profile?.is_organizer) {
-    return <Redirect href="/(organizer)/home" />;
+  if (isError) {
+    return (
+      <View className="flex-1 items-center justify-center bg-[#F8F9F7] px-6">
+        <AppText className="text-center">
+          Une erreur est survenue lors du chargement de votre profil.
+        </AppText>
+
+        <Button onPress={() => void refetch()}>Réessayer</Button>
+      </View>
+    );
   }
 
   if (!isProfileComplete(profile ?? null)) {
     return <Redirect href="/create-profile" />;
   }
 
-  return <Redirect href="/(tabs)/home" />;
+  if (profile?.is_organizer) {
+    return <Redirect href="/(organizer)/home" />;
+  }
+
+  if (profile?.is_player) {
+    return <Redirect href="/(tabs)/home" />;
+  }
+
+  return <Redirect href="/create-profile" />;
 }

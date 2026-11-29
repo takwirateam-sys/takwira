@@ -9,12 +9,16 @@
     "userInterfaceStyle": "light",
     "supportsRTL": true,
     "ios": {
+      "bundleIdentifier": "com.takwirateamsteam.takwiramobile",
       "icon": "./assets/expo.icon",
       "infoPlist": {
         "CFBundleLocalizations": [
           "fr",
+          "ar-TN",
+          "fr",
           "ar-TN"
-        ]
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

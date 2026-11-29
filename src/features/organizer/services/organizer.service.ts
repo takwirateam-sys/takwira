@@ -4,6 +4,8 @@ import { supabase } from "@/libs/supabase";
 export async function getAssignedMatches(
   organizerId: string,
 ): Promise<OrganizerMatch[]> {
+  const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+
   const { data, error } = await supabase
     .from("matches")
     .select(
@@ -26,7 +28,8 @@ export async function getAssignedMatches(
     `,
     )
     .eq("organizer_id", organizerId)
-    .eq("status", "published")
+    .in("status", ["published"])
+    .gt("ends_at", cutoff)
     .order("starts_at", { ascending: true });
 
   if (error) throw error;
