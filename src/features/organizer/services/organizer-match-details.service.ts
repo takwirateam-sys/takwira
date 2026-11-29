@@ -3,11 +3,14 @@ import type {
     OrganizerMatchGoal,
     OrganizerMatchPlayer,
 } from "@/features/organizer/types/organizer-match-details.types";
+import i18n from "@/i18n";
+import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
 
 export async function getOrganizerMatchDetails(
   matchId: string,
   organizerId: string,
+  language: string,
 ): Promise<OrganizerMatchDetails> {
   const { data, error } = await supabase
     .from("matches")
@@ -40,11 +43,15 @@ export async function getOrganizerMatchDetails(
       price_millimes,
       status,
       pitches!matches_pitch_id_fkey (
-        name,
+        name_fr,
+        name_ar,
         venues!pitches_venue_id_fkey (
-          name,
-          address,
-          city
+          name_fr,
+          name_ar,
+          address_fr,
+          address_ar,
+          city_fr,
+          city_ar
         )
       ),
       reservations (
@@ -75,6 +82,7 @@ export async function getOrganizerMatchDetails(
   const pitch = Array.isArray(data.pitches) ? data.pitches[0] : data.pitches;
 
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
+  const unspecified = i18n.t("common.notSpecified", { lng: language });
 
   const players: OrganizerMatchPlayer[] = (data.reservations ?? [])
     .filter((reservation) => reservation.status === "confirmed")
@@ -123,10 +131,10 @@ export async function getOrganizerMatchDetails(
     id: data.id,
     title: data.title_fr,
     titleAr: data.title_ar,
-    venue: venue?.name ?? "",
-    pitch: pitch?.name ?? "",
-    city: venue?.city ?? "",
-    address: venue?.address ?? "",
+    venue: localizedField(venue?.name_fr, venue?.name_ar, language) || unspecified,
+    pitch: localizedField(pitch?.name_fr, pitch?.name_ar, language) || unspecified,
+    city: localizedField(venue?.city_fr, venue?.city_ar, language) || unspecified,
+    address: localizedField(venue?.address_fr, venue?.address_ar, language),
     startsAt: data.starts_at,
     endsAt: data.ends_at,
     dateLabel: start.toLocaleDateString("fr-FR", {

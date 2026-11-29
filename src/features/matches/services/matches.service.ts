@@ -1,5 +1,7 @@
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
 import type { Match } from "@/features/matches/types/match.types";
+import i18n from "@/i18n";
+import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
 const MATCH_SELECT = `
   id,
@@ -12,10 +14,13 @@ const MATCH_SELECT = `
   price_millimes,
   status,
   pitches!matches_pitch_id_fkey (
-    name,
+    name_fr,
+    name_ar,
     venues!pitches_venue_id_fkey (
-      name,
-      city
+      name_fr,
+      name_ar,
+      city_fr,
+      city_ar
     )
   ),
   organizer:profiles!matches_organizer_id_fkey (
@@ -28,7 +33,7 @@ export interface MyMatches {
   history: Match[];
 }
 
-function mapMatch(data: any, players: number): Match {
+function mapMatch(data: any, players: number, language: string): Match {
   const start = new Date(data.starts_at);
   const end = new Date(data.ends_at);
 
@@ -40,8 +45,11 @@ function mapMatch(data: any, players: number): Match {
     id: data.id,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
-    venue: data.pitches?.venues?.name ?? data.pitches?.name ?? "",
-    location: data.pitches?.venues?.city ?? "",
+    venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
+      || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
+      || i18n.t("common.notSpecified", { lng: language }),
+    location: localizedField(data.pitches?.venues?.city_fr, data.pitches?.venues?.city_ar, language)
+      || i18n.t("common.notSpecified", { lng: language }),
     date: [
       start.getFullYear(),
       String(start.getMonth() + 1).padStart(2, "0"),
@@ -94,7 +102,7 @@ async function getConfirmedPlayers(
  * Tous les matchs publiés qui n'ont pas encore commencé.
  * Pas de limite de 4 : cette liste alimente l'écran Matchs.
  */
-export async function getAvailableMatches(): Promise<Match[]> {
+export async function getAvailableMatches(language: string): Promise<Match[]> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -109,13 +117,13 @@ export async function getAvailableMatches(): Promise<Match[]> {
   const matches = data ?? [];
   const counts = await getConfirmedPlayers(matches.map((match) => match.id));
 
-  return matches.map((match) => mapMatch(match, counts.get(match.id) ?? 0));
+  return matches.map((match) => mapMatch(match, counts.get(match.id) ?? 0, language));
 }
 
 /**
  * Matchs auxquels le joueur possède une réservation confirmée.
  */
-export async function getMyMatches(userId: string): Promise<MyMatches> {
+export async function getMyMatches(userId: string, language: string): Promise<MyMatches> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -163,10 +171,10 @@ export async function getMyMatches(userId: string): Promise<MyMatches> {
 
   return {
     upcoming: upcomingData.map((match) =>
-      mapMatch(match, counts.get(match.id) ?? 0),
+      mapMatch(match, counts.get(match.id) ?? 0, language),
     ),
     history: historyData.map((match) =>
-      mapMatch(match, counts.get(match.id) ?? 0),
+      mapMatch(match, counts.get(match.id) ?? 0, language),
     ),
   };
 }
@@ -194,6 +202,7 @@ const DEFAULT_MATCH_INSTRUCTIONS: MatchDetails["instructions"] = [
 
 export async function getMatchDetails(
   matchId: string,
+  language: string,
 ): Promise<MatchDetails | null> {
   const { data, error } = await supabase
     .from("matches")
@@ -210,12 +219,16 @@ export async function getMatchDetails(
       status,
       payment_method,
       pitches!matches_pitch_id_fkey (
-        name,
+        name_fr,
+        name_ar,
         is_homologated,
         venues!pitches_venue_id_fkey (
-          name,
-          address,
-          city
+          name_fr,
+          name_ar,
+          address_fr,
+          address_ar,
+          city_fr,
+          city_ar
         )
       ),
       organizer:profiles!matches_organizer_id_fkey (
@@ -244,6 +257,11 @@ export async function getMatchDetails(
   const pitch = Array.isArray(data.pitches) ? data.pitches[0] : data.pitches;
 
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
+  const venueName = localizedField(venue?.name_fr, venue?.name_ar, language);
+  const pitchName = localizedField(pitch?.name_fr, pitch?.name_ar, language);
+  const city = localizedField(venue?.city_fr, venue?.city_ar, language);
+  const address = localizedField(venue?.address_fr, venue?.address_ar, language);
+  const unspecified = i18n.t("common.notSpecified", { lng: language });
 
   const organizer = data.organizer as
     | { full_name: string | null }
@@ -285,10 +303,10 @@ export async function getMatchDetails(
     title: data.title_fr,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
-    venue: venue?.name ?? pitch?.name ?? "",
-    location: venue?.city ?? "",
-    address: [venue?.address, venue?.city].filter(Boolean).join(", "),
-    pitchName: pitch?.name ?? "",
+    venue: venueName || pitchName || unspecified,
+    location: city || unspecified,
+    address: [address, city].filter(Boolean).join(", "),
+    pitchName: pitchName || unspecified,
     date: [
       start.getFullYear(),
       String(start.getMonth() + 1).padStart(2, "0"),

@@ -1,4 +1,6 @@
 import type { Match } from "@/features/matches/types/match.types";
+import i18n from "@/i18n";
+import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
 
 const MATCH_LIMIT = 4;
@@ -14,10 +16,13 @@ const MATCH_SELECT = `
   price_millimes,
   status,
   pitches!matches_pitch_id_fkey (
-    name,
+    name_fr,
+    name_ar,
     venues!pitches_venue_id_fkey (
-      name,
-      city
+      name_fr,
+      name_ar,
+      city_fr,
+      city_ar
     )
   ),
   organizer:profiles!matches_organizer_id_fkey (
@@ -25,7 +30,7 @@ const MATCH_SELECT = `
   )
 `;
 
-function mapMatch(data: any, players: number, isReserved = false): Match {
+function mapMatch(data: any, players: number, language: string, isReserved = false): Match {
   const start = new Date(data.starts_at);
   const end = new Date(data.ends_at);
 
@@ -37,8 +42,11 @@ function mapMatch(data: any, players: number, isReserved = false): Match {
     id: data.id,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
-    venue: data.pitches?.venues?.name ?? data.pitches?.name ?? "",
-    location: data.pitches?.venues?.city ?? "",
+    venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
+      || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
+      || i18n.t("common.notSpecified", { lng: language }),
+    location: localizedField(data.pitches?.venues?.city_fr, data.pitches?.venues?.city_ar, language)
+      || i18n.t("common.notSpecified", { lng: language }),
     date: [
       start.getFullYear(),
       String(start.getMonth() + 1).padStart(2, "0"),
@@ -108,7 +116,7 @@ async function getUserReservedMatchIds(
   return new Set((data ?? []).map((reservation) => reservation.match_id));
 }
 
-export async function getHomeMatches(userId?: string): Promise<Match[]> {
+export async function getHomeMatches(userId: string | undefined, language: string): Promise<Match[]> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -130,11 +138,11 @@ export async function getHomeMatches(userId?: string): Promise<Match[]> {
   ]);
 
   return matches.map((match) =>
-    mapMatch(match, counts.get(match.id) ?? 0, reservedMatchIds.has(match.id)),
+    mapMatch(match, counts.get(match.id) ?? 0, language, reservedMatchIds.has(match.id)),
   );
 }
 
-export async function getUpcomingMatch(userId: string): Promise<Match | null> {
+export async function getUpcomingMatch(userId: string, language: string): Promise<Match | null> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -165,5 +173,5 @@ export async function getUpcomingMatch(userId: string): Promise<Match | null> {
 
   const counts = await getConfirmedPlayers([match.id]);
 
-  return mapMatch(match, counts.get(match.id) ?? 0, true);
+  return mapMatch(match, counts.get(match.id) ?? 0, language, true);
 }

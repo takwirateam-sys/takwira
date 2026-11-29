@@ -1,6 +1,7 @@
 const fr = {
   common: {
     back: "Retour",
+    notSpecified: "Non renseigné",
     priceAmount: "{{amount}} TND",
     tabs: {
       home: "Accueil",

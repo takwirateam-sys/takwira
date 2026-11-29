@@ -1,8 +1,11 @@
 import type { OrganizerMatch } from "@/features/organizer/types/organizer-match.types";
+import i18n from "@/i18n";
+import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
 
 export async function getAssignedMatches(
   organizerId: string,
+  language: string,
 ): Promise<OrganizerMatch[]> {
   const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
 
@@ -19,10 +22,13 @@ export async function getAssignedMatches(
       capacity,
       status,
       pitches!matches_pitch_id_fkey (
-        name,
+        name_fr,
+        name_ar,
         venues!pitches_venue_id_fkey (
-          name,
-          city
+          name_fr,
+          name_ar,
+          city_fr,
+          city_ar
         )
       )
     `,
@@ -68,14 +74,15 @@ export async function getAssignedMatches(
 
     const start = new Date(match.starts_at);
     const end = new Date(match.ends_at);
+    const unspecified = i18n.t("common.notSpecified", { lng: language });
 
     return {
       id: match.id,
       title: match.title_fr,
       titleAr: match.title_ar,
-      venue: venue?.name ?? "",
-      pitch: pitch?.name ?? "",
-      city: venue?.city ?? "",
+      venue: localizedField(venue?.name_fr, venue?.name_ar, language) || unspecified,
+      pitch: localizedField(pitch?.name_fr, pitch?.name_ar, language) || unspecified,
+      city: localizedField(venue?.city_fr, venue?.city_ar, language) || unspecified,
       startsAt: match.starts_at,
       endsAt: match.ends_at,
       dateLabel: start.toLocaleDateString("fr-FR", {

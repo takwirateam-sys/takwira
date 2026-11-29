@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { AppText, Card } from "@/components/ui";
+import { AppRow, AppText, Card } from "@/components/ui";
 import type { OrganizerMatchDetails } from "@/features/organizer/types/organizer-match-details.types";
 import { colors } from "@/theme";
 
@@ -20,7 +20,7 @@ function InfoRow({
   value: string;
 }) {
   return (
-    <View className="flex-row items-center gap-3">
+    <AppRow gap={12}>
       <View className="h-10 w-10 items-center justify-center rounded-xl bg-background-accent">
         <Ionicons name={icon} size={19} color={colors.primary.DEFAULT} />
       </View>
@@ -33,7 +33,7 @@ function InfoRow({
           {value}
         </AppText>
       </View>
-    </View>
+    </AppRow>
   );
 }
 
@@ -66,13 +66,11 @@ export default function OrganizerMatchInfo({ match }: Props) {
           .join(" · ")}
       />
 
-      {match.address ? (
-        <InfoRow
-          icon="navigate-outline"
-          label={t("organizer.details.address")}
-          value={match.address}
-        />
-      ) : null}
+      <InfoRow
+        icon="navigate-outline"
+        label={t("organizer.details.address")}
+        value={match?.address || t("common.notSpecified")}
+      />
 
       <View className="h-px bg-border" />
 

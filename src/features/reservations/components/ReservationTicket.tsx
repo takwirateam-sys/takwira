@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
-import { AppText } from "@/components/ui";
+import { AppRow, AppText } from "@/components/ui";
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
 import type { Reservation } from "@/features/reservations/services/reservations.service";
 import { colors } from "@/theme";
@@ -72,7 +72,7 @@ export default function ReservationTicket({
             {match.title}
           </AppText>
 
-          <View className="flex-row items-center gap-2">
+          <AppRow gap={8}>
             <Ionicons
               name="location-outline"
               size={19}
@@ -80,10 +80,10 @@ export default function ReservationTicket({
             />
             <View className="flex-1">
               <AppText variant="body-md" color={colors.text.secondary}>
-                {match.address}
+                {match.address || t("common.notSpecified")}
               </AppText>
             </View>
-          </View>
+          </AppRow>
         </View>
 
         {/* Date and time panel */}

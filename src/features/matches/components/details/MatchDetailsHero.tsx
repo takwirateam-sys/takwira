@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Image, Linking, Pressable, View } from "react-native";
 
-import { AppText, Card } from "@/components/ui";
+import { AppRow, AppText, Card } from "@/components/ui";
 import MatchDetailsInfo from "@/features/matches/components/details/MatchDetailsInfo";
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
 import { colors } from "@/theme";
@@ -35,8 +35,8 @@ export default function MatchDetailsHero({ match }: MatchDetailsHeroProps) {
           className="h-52 w-full rounded-2xl"
         />
 
-        <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-1 flex-row items-center gap-2">
+        <AppRow justify="space-between" gap={8}>
+          <AppRow className="flex-1" gap={8}>
             <Ionicons
               name="location-outline"
               size={19}
@@ -44,11 +44,11 @@ export default function MatchDetailsHero({ match }: MatchDetailsHeroProps) {
             />
 
             <AppText variant="body-md" color={colors.text.secondary}>
-              {match.address}
+              {match.address || t("common.notSpecified")}
             </AppText>
-          </View>
+          </AppRow>
 
-          <Pressable
+          {match.address ? <Pressable
             onPress={openMap}
             className="flex-row items-center gap-1"
             accessibilityRole="link"
@@ -62,8 +62,8 @@ export default function MatchDetailsHero({ match }: MatchDetailsHeroProps) {
               size={16}
               color={colors.secondary.DEFAULT}
             />
-          </Pressable>
-        </View>
+          </Pressable> : null}
+        </AppRow>
       </Card>
 
       <MatchDetailsInfo match={match} />

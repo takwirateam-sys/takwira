@@ -1,6 +1,7 @@
 const arTN = {
   common: {
     back: "رجوع",
+    notSpecified: "غير محدد",
     priceAmount: "{{amount}} د.ت",
     tabs: {
       home: "الرئيسية",
