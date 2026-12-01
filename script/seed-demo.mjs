@@ -33,19 +33,28 @@ const profilesData = [
 
 const cities = [
   {
-    name: "Complexe El Amal - المركب الرياضي الأمل",
-    address: "Rue de l'Indépendance - شارع الاستقلال",
-    city: "Monastir - المنستير",
+    name_fr: "Complexe El Amal",
+    name_ar: "المركب الرياضي الأمل",
+    address_fr: "Rue de l'Indépendance",
+    address_ar: "شارع الاستقلال",
+    city_fr: "Monastir",
+    city_ar: "المنستير",
   },
   {
-    name: "Tunis Football Arena - ملعب تونس",
-    address: "Avenue de la Liberté - شارع الحرية",
-    city: "Tunis - تونس",
+    name_fr: "Tunis Football Arena",
+    name_ar: "ملعب تونس",
+    address_fr: "Avenue de la Liberté",
+    address_ar: "شارع الحرية",
+    city_fr: "Tunis",
+    city_ar: "تونس",
   },
   {
-    name: "Sousse Sports Club - النادي الرياضي بسوسة",
-    address: "Rue des Jasmins - نهج الياسمين",
-    city: "Sousse - سوسة",
+    name_fr: "Sousse Sports Club",
+    name_ar: "النادي الرياضي بسوسة",
+    address_fr: "Rue des Jasmins",
+    address_ar: "نهج الياسمين",
+    city_fr: "Sousse",
+    city_ar: "سوسة",
   },
 ];
 
@@ -144,13 +153,15 @@ async function createVenuesAndPitches() {
       {
         id: uid(200 + i * 2),
         venue_id: venues[i].id,
-        name: `Terrain principal - الملعب الرئيسي`,
+        name_fr: "Terrain principal",
+        name_ar: "الملعب الرئيسي",
         is_homologated: true,
       },
       {
         id: uid(201 + i * 2),
         venue_id: venues[i].id,
-        name: `Terrain annexe - الملعب الفرعي`,
+        name_fr: "Terrain annexe",
+        name_ar: "الملعب الفرعي",
         is_homologated: true,
       },
     );

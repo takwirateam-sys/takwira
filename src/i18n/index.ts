@@ -1,8 +1,8 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import { appStorage } from "../libs/storage";
 import arTN from "./locales/ar-tn";
 import fr from "./locales/fr";
 
@@ -20,7 +20,7 @@ export const i18nReady = (async () => {
   let initialLanguage = defaultLanguage;
 
   try {
-    const savedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const savedLanguage = await appStorage.getItem(LANGUAGE_STORAGE_KEY);
 
     if (savedLanguage === "fr" || savedLanguage === "ar-TN") {
       initialLanguage = savedLanguage;
@@ -43,7 +43,7 @@ export const i18nReady = (async () => {
     if (language !== "fr" && language !== "ar-TN") return;
 
     try {
-      await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      await appStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch (error) {
       console.warn("Impossible de sauvegarder la langue:", error);
     }
