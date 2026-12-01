@@ -61,7 +61,7 @@ export default function OrganizerMatchInfo({ match }: Props) {
       <InfoRow
         icon="location-outline"
         label={t("organizer.details.location")}
-        value={[match.venue, match.pitch, match.city]
+        value={[match.venue, match.pitch, match.location]
           .filter(Boolean)
           .join(" · ")}
       />

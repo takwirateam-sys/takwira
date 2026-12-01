@@ -10,7 +10,7 @@ export interface OrganizerMatch {
   titleAr: string | null;
   venue: string;
   pitch: string;
-  city: string;
+  location: string;
   startsAt: string;
   endsAt: string;
   dateLabel: string;

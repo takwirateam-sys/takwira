@@ -1,6 +1,7 @@
 import type { Match } from "@/features/matches/types/match.types";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import { supabase } from "@/libs/supabase";
 
 const MATCH_LIMIT = 4;
@@ -21,8 +22,8 @@ const MATCH_SELECT = `
     venues!pitches_venue_id_fkey (
       name_fr,
       name_ar,
-      city_fr,
-      city_ar
+      governorate_code,
+      delegation_code
     )
   ),
   organizer:profiles!matches_organizer_id_fkey (
@@ -45,7 +46,11 @@ function mapMatch(data: any, players: number, language: string, isReserved = fal
     venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
       || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
       || i18n.t("common.notSpecified", { lng: language }),
-    location: localizedField(data.pitches?.venues?.city_fr, data.pitches?.venues?.city_ar, language)
+    location: getGovernorateAndDelegationLabel(
+      data.pitches?.venues?.governorate_code,
+      data.pitches?.venues?.delegation_code,
+      language,
+    )
       || i18n.t("common.notSpecified", { lng: language }),
     date: [
       start.getFullYear(),

@@ -3,6 +3,7 @@ import type {
     OrganizerMatchGoal,
     OrganizerMatchPlayer,
 } from "@/features/organizer/types/organizer-match-details.types";
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
@@ -50,8 +51,8 @@ export async function getOrganizerMatchDetails(
           name_ar,
           address_fr,
           address_ar,
-          city_fr,
-          city_ar
+          governorate_code,
+          delegation_code
         )
       ),
       reservations (
@@ -83,6 +84,11 @@ export async function getOrganizerMatchDetails(
 
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
   const unspecified = i18n.t("common.notSpecified", { lng: language });
+  const location = getGovernorateAndDelegationLabel(
+    venue?.governorate_code,
+    venue?.delegation_code,
+    language,
+  );
 
   const players: OrganizerMatchPlayer[] = (data.reservations ?? [])
     .filter((reservation) => reservation.status === "confirmed")
@@ -133,7 +139,7 @@ export async function getOrganizerMatchDetails(
     titleAr: data.title_ar,
     venue: localizedField(venue?.name_fr, venue?.name_ar, language) || unspecified,
     pitch: localizedField(pitch?.name_fr, pitch?.name_ar, language) || unspecified,
-    city: localizedField(venue?.city_fr, venue?.city_ar, language) || unspecified,
+    location: location || unspecified,
     address: localizedField(venue?.address_fr, venue?.address_ar, language),
     startsAt: data.starts_at,
     endsAt: data.ends_at,

@@ -1,3 +1,4 @@
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import type { OrganizerMatch } from "@/features/organizer/types/organizer-match.types";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
@@ -27,8 +28,8 @@ export async function getAssignedMatches(
         venues!pitches_venue_id_fkey (
           name_fr,
           name_ar,
-          city_fr,
-          city_ar
+          governorate_code,
+          delegation_code
         )
       )
     `,
@@ -80,9 +81,16 @@ export async function getAssignedMatches(
       id: match.id,
       title: match.title_fr,
       titleAr: match.title_ar,
-      venue: localizedField(venue?.name_fr, venue?.name_ar, language) || unspecified,
-      pitch: localizedField(pitch?.name_fr, pitch?.name_ar, language) || unspecified,
-      city: localizedField(venue?.city_fr, venue?.city_ar, language) || unspecified,
+      venue:
+        localizedField(venue?.name_fr, venue?.name_ar, language) || unspecified,
+      pitch:
+        localizedField(pitch?.name_fr, pitch?.name_ar, language) || unspecified,
+      location:
+        getGovernorateAndDelegationLabel(
+          venue?.governorate_code,
+          venue?.delegation_code,
+          language,
+        ) || "",
       startsAt: match.starts_at,
       endsAt: match.ends_at,
       dateLabel: start.toLocaleDateString("fr-FR", {

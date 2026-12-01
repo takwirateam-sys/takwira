@@ -92,9 +92,9 @@ export default function OrganizerMatchCard({ match, onManage }: Props) {
           </AppText>
         </AppRow>
 
-        {!!match.city && (
+        {!!match.location && (
           <AppText variant="body-sm" color={colors.text.secondary}>
-            {match.city}
+            {match.location}
           </AppText>
         )}
       </View>

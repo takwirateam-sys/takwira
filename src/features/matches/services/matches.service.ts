@@ -1,5 +1,6 @@
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
 import type { Match } from "@/features/matches/types/match.types";
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
@@ -19,8 +20,8 @@ const MATCH_SELECT = `
     venues!pitches_venue_id_fkey (
       name_fr,
       name_ar,
-      city_fr,
-      city_ar
+      governorate_code,
+      delegation_code
     )
   ),
   organizer:profiles!matches_organizer_id_fkey (
@@ -48,7 +49,11 @@ function mapMatch(data: any, players: number, language: string): Match {
     venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
       || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
       || i18n.t("common.notSpecified", { lng: language }),
-    location: localizedField(data.pitches?.venues?.city_fr, data.pitches?.venues?.city_ar, language)
+    location: getGovernorateAndDelegationLabel(
+      data.pitches?.venues?.governorate_code,
+      data.pitches?.venues?.delegation_code,
+      language,
+    )
       || i18n.t("common.notSpecified", { lng: language }),
     date: [
       start.getFullYear(),
@@ -227,8 +232,8 @@ export async function getMatchDetails(
           name_ar,
           address_fr,
           address_ar,
-          city_fr,
-          city_ar
+          governorate_code,
+          delegation_code
         )
       ),
       organizer:profiles!matches_organizer_id_fkey (
@@ -259,7 +264,11 @@ export async function getMatchDetails(
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
   const venueName = localizedField(venue?.name_fr, venue?.name_ar, language);
   const pitchName = localizedField(pitch?.name_fr, pitch?.name_ar, language);
-  const city = localizedField(venue?.city_fr, venue?.city_ar, language);
+  const location = getGovernorateAndDelegationLabel(
+    venue?.governorate_code,
+    venue?.delegation_code,
+    language,
+  );
   const address = localizedField(venue?.address_fr, venue?.address_ar, language);
   const unspecified = i18n.t("common.notSpecified", { lng: language });
 
@@ -304,8 +313,8 @@ export async function getMatchDetails(
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
     venue: venueName || pitchName || unspecified,
-    location: city || unspecified,
-    address: [address, city].filter(Boolean).join(", "),
+    location: location || unspecified,
+    address: [location, address].filter(Boolean).join(", "),
     pitchName: pitchName || unspecified,
     date: [
       start.getFullYear(),
