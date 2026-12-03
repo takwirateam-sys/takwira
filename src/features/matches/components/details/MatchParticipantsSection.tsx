@@ -117,6 +117,21 @@ export default function MatchParticipantsSection({
           </AppText>
         </View>
       )}
+      {match.waitlistedPlayers > 0 && (
+        <View className="flex-row items-center gap-2">
+          <Ionicons
+            name="time-outline"
+            size={17}
+            color={colors.secondary.DEFAULT}
+          />
+
+          <AppText variant="body-sm" color={colors.text.secondary}>
+            {t("matches.waitlistedPlayers", {
+              count: match.waitlistedPlayers,
+            })}
+          </AppText>
+        </View>
+      )}
     </Card>
   );
 }

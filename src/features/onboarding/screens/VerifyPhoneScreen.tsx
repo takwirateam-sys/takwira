@@ -41,7 +41,6 @@ export default function VerifyPhoneScreen() {
     try {
       const user = await verifyPhoneCode(phone, cleanCode);
       const profile = await getMyProfile(user?.id);
-      console.log("Profile:", profile);
       if (isProfileComplete(profile)) {
         router.replace("/(tabs)/home");
       } else {

@@ -1,9 +1,10 @@
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
 import type { Match } from "@/features/matches/types/match.types";
-import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
+
 const MATCH_SELECT = `
   id,
   title_fr,
@@ -12,6 +13,7 @@ const MATCH_SELECT = `
   ends_at,
   format,
   capacity,
+  waitlist_capacity,
   price_millimes,
   status,
   pitches!matches_pitch_id_fkey (
@@ -23,9 +25,6 @@ const MATCH_SELECT = `
       governorate_code,
       delegation_code
     )
-  ),
-  organizer:profiles!matches_organizer_id_fkey (
-    full_name
   )
 `;
 
@@ -34,27 +33,117 @@ export interface MyMatches {
   history: Match[];
 }
 
-function mapMatch(data: any, players: number, language: string): Match {
+interface MatchReservationCounts {
+  confirmed: number;
+  waitlisted: number;
+}
+
+interface MatchReservationCountRow {
+  match_id: string;
+  confirmed_count: number;
+  waitlisted_count: number;
+}
+
+interface MatchOrganizerRow {
+  match_id: string;
+  organizer_name: string | null;
+}
+
+interface MatchParticipant {
+  id: string;
+  full_name: string | null;
+  avatar_path: string | null;
+}
+
+interface MatchParticipantView {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+async function getMatchReservationCounts(
+  matchIds: string[],
+): Promise<Map<string, MatchReservationCounts>> {
+  const counts = new Map<string, MatchReservationCounts>();
+
+  if (matchIds.length === 0) return counts;
+
+  const { data, error } = await supabase.rpc("get_match_reservation_counts", {
+    p_match_ids: matchIds,
+  });
+
+  if (error) throw error;
+
+  for (const row of (data ?? []) as MatchReservationCountRow[]) {
+    counts.set(row.match_id, {
+      confirmed: row.confirmed_count,
+      waitlisted: row.waitlisted_count,
+    });
+  }
+
+  return counts;
+}
+
+/**
+ * Récupère les noms des organisateurs via la RPC sécurisée.
+ * Évite les restrictions RLS sur la table profiles.
+ */
+async function getMatchOrganizers(
+  matchIds: string[],
+): Promise<Map<string, string>> {
+  const organizers = new Map<string, string>();
+
+  if (matchIds.length === 0) return organizers;
+
+  const { data, error } = await supabase.rpc("get_match_organizers", {
+    p_match_ids: matchIds,
+  });
+
+  if (error) throw error;
+
+  for (const row of (data ?? []) as MatchOrganizerRow[]) {
+    organizers.set(row.match_id, row.organizer_name ?? "");
+  }
+
+  return organizers;
+}
+
+function mapMatch(
+  data: any,
+  players: number,
+  waitlistedPlayers: number,
+  organizer: string,
+  language: string,
+): Match {
   const start = new Date(data.starts_at);
   const end = new Date(data.ends_at);
 
   const duration = Math.round((end.getTime() - start.getTime()) / 60_000);
 
+  const waitlistCapacity = data.waitlist_capacity ?? 0;
   const isFull = players >= data.capacity;
+  const isWaitlistFull = waitlistedPlayers >= waitlistCapacity;
 
   return {
     id: data.id,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
-    venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
-      || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
-      || i18n.t("common.notSpecified", { lng: language }),
-    location: getGovernorateAndDelegationLabel(
-      data.pitches?.venues?.governorate_code,
-      data.pitches?.venues?.delegation_code,
-      language,
-    )
-      || i18n.t("common.notSpecified", { lng: language }),
+    venue:
+      localizedField(
+        data.pitches?.venues?.name_fr,
+        data.pitches?.venues?.name_ar,
+        language,
+      ) ||
+      localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language) ||
+      i18n.t("common.notSpecified", { lng: language }),
+    location:
+      getGovernorateAndDelegationLabel(
+        data.pitches?.venues?.governorate_code,
+        data.pitches?.venues?.delegation_code,
+        language,
+      ) || i18n.t("common.notSpecified", { lng: language }),
+    governorateId: data.pitches?.venues?.governorate_code ?? null,
+    delegationId: data.pitches?.venues?.delegation_code ?? null,
     date: [
       start.getFullYear(),
       String(start.getMonth() + 1).padStart(2, "0"),
@@ -74,38 +163,17 @@ function mapMatch(data: any, players: number, language: string): Match {
     price: data.price_millimes / 1000,
     players,
     capacity: data.capacity,
-    organizer: data.organizer?.full_name ?? "",
+    waitlistCapacity,
+    waitlistedPlayers,
+    organizer,
     status: isFull ? "full" : "available",
-    action: isFull ? "waitlist" : "join",
+    action: !isFull ? "join" : !isWaitlistFull ? "waitlist" : undefined,
   };
-}
-
-async function getConfirmedPlayers(
-  matchIds: string[],
-): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
-
-  if (matchIds.length === 0) return counts;
-
-  const { data, error } = await supabase
-    .from("reservations")
-    .select("match_id")
-    .in("match_id", matchIds)
-    .eq("status", "confirmed");
-
-  if (error) throw error;
-
-  for (const reservation of data ?? []) {
-    const current = counts.get(reservation.match_id) ?? 0;
-    counts.set(reservation.match_id, current + 1);
-  }
-
-  return counts;
 }
 
 /**
  * Tous les matchs publiés qui n'ont pas encore commencé.
- * Pas de limite de 4 : cette liste alimente l'écran Matchs.
+ * Le classement chronologique existant est conservé.
  */
 export async function getAvailableMatches(language: string): Promise<Match[]> {
   const now = new Date().toISOString();
@@ -120,17 +188,33 @@ export async function getAvailableMatches(language: string): Promise<Match[]> {
   if (error) throw error;
 
   const matches = data ?? [];
-  const counts = await getConfirmedPlayers(matches.map((match) => match.id));
+  const matchIds = matches.map((match) => match.id);
 
-  return matches.map((match) => mapMatch(match, counts.get(match.id) ?? 0, language));
+  const [counts, organizers] = await Promise.all([
+    getMatchReservationCounts(matchIds),
+    getMatchOrganizers(matchIds),
+  ]);
+
+  return matches.map((match) => {
+    const matchCounts = counts.get(match.id);
+
+    return mapMatch(
+      match,
+      matchCounts?.confirmed ?? 0,
+      matchCounts?.waitlisted ?? 0,
+      organizers.get(match.id) ?? "",
+      language,
+    );
+  });
 }
 
 /**
  * Matchs auxquels le joueur possède une réservation confirmée.
  */
-export async function getMyMatches(userId: string, language: string): Promise<MyMatches> {
-  const now = new Date().toISOString();
-
+export async function getMyMatches(
+  userId: string,
+  language: string,
+): Promise<MyMatches> {
   const { data, error } = await supabase
     .from("reservations")
     .select(
@@ -169,18 +253,28 @@ export async function getMyMatches(userId: string, language: string): Promise<My
   );
 
   const allMatches = [...upcomingData, ...historyData];
+  const matchIds = [...new Set(allMatches.map((match) => match.id))];
 
-  const counts = await getConfirmedPlayers([
-    ...new Set(allMatches.map((match) => match.id)),
+  const [counts, organizers] = await Promise.all([
+    getMatchReservationCounts(matchIds),
+    getMatchOrganizers(matchIds),
   ]);
 
+  const mapWithCounts = (match: any) => {
+    const matchCounts = counts.get(match.id);
+
+    return mapMatch(
+      match,
+      matchCounts?.confirmed ?? 0,
+      matchCounts?.waitlisted ?? 0,
+      organizers.get(match.id) ?? "",
+      language,
+    );
+  };
+
   return {
-    upcoming: upcomingData.map((match) =>
-      mapMatch(match, counts.get(match.id) ?? 0, language),
-    ),
-    history: historyData.map((match) =>
-      mapMatch(match, counts.get(match.id) ?? 0, language),
-    ),
+    upcoming: upcomingData.map(mapWithCounts),
+    history: historyData.map(mapWithCounts),
   };
 }
 
@@ -220,6 +314,7 @@ export async function getMatchDetails(
       ends_at,
       format,
       capacity,
+      waitlist_capacity,
       price_millimes,
       status,
       payment_method,
@@ -235,18 +330,6 @@ export async function getMatchDetails(
           governorate_code,
           delegation_code
         )
-      ),
-      organizer:profiles!matches_organizer_id_fkey (
-        full_name
-      ),
-      reservations!reservations_match_id_fkey (
-        id,
-        status,
-        player:profiles!reservations_player_id_fkey (
-          id,
-          full_name,
-          avatar_path
-        )
       )
     `,
     )
@@ -256,54 +339,60 @@ export async function getMatchDetails(
   if (error) throw error;
   if (!data) return null;
 
+  const [participantsResult, counts, organizers] = await Promise.all([
+    supabase.rpc("get_match_participants", {
+      p_match_id: matchId,
+    }),
+    getMatchReservationCounts([matchId]),
+    getMatchOrganizers([matchId]),
+  ]);
+
+  if (participantsResult.error) throw participantsResult.error;
+
+  const participants: MatchParticipantView[] = (
+    (participantsResult.data ?? []) as MatchParticipant[]
+  ).map((player) => ({
+    id: player.id,
+    displayName: player.full_name ?? "Joueur",
+    avatarUrl: player.avatar_path
+      ? supabase.storage.from("avatars").getPublicUrl(player.avatar_path).data
+          .publicUrl
+      : null,
+  }));
+
+  const matchCounts = counts.get(matchId);
+  const players = matchCounts?.confirmed ?? participants.length;
+  const waitlistedPlayers = matchCounts?.waitlisted ?? 0;
+  const organizer = organizers.get(matchId) ?? "";
+
   const start = new Date(data.starts_at);
   const end = new Date(data.ends_at);
 
   const pitch = Array.isArray(data.pitches) ? data.pitches[0] : data.pitches;
-
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
+
   const venueName = localizedField(venue?.name_fr, venue?.name_ar, language);
   const pitchName = localizedField(pitch?.name_fr, pitch?.name_ar, language);
+
   const location = getGovernorateAndDelegationLabel(
     venue?.governorate_code,
     venue?.delegation_code,
     language,
   );
-  const address = localizedField(venue?.address_fr, venue?.address_ar, language);
-  const unspecified = i18n.t("common.notSpecified", { lng: language });
 
-  const organizer = data.organizer as
-    | { full_name: string | null }
-    | { full_name: string | null }[]
-    | null;
-
-  const confirmedReservations = (data.reservations ?? []).filter(
-    (reservation) => reservation.status === "confirmed",
+  const address = localizedField(
+    venue?.address_fr,
+    venue?.address_ar,
+    language,
   );
 
-  const participants = confirmedReservations.flatMap((reservation) => {
-    const player = Array.isArray(reservation.player)
-      ? reservation.player[0]
-      : reservation.player;
-
-    if (!player) return [];
-
-    const avatarUrl = player.avatar_path
-      ? supabase.storage.from("avatars").getPublicUrl(player.avatar_path).data
-          .publicUrl
-      : null;
-
-    return [
-      {
-        id: player.id,
-        displayName: player.full_name ?? "Joueur",
-        avatarUrl,
-      },
-    ];
+  const unspecified = i18n.t("common.notSpecified", {
+    lng: language,
   });
 
-  const players = participants.length;
+  const waitlistCapacity = data.waitlist_capacity ?? 0;
   const isFull = players >= data.capacity;
+  const isWaitlistFull = waitlistedPlayers >= waitlistCapacity;
 
   const duration = Math.round((end.getTime() - start.getTime()) / 60_000);
 
@@ -314,6 +403,8 @@ export async function getMatchDetails(
     title_ar: data.title_ar ?? "",
     venue: venueName || pitchName || unspecified,
     location: location || unspecified,
+    governorateId: venue?.governorate_code ?? null,
+    delegationId: venue?.delegation_code ?? null,
     address: [location, address].filter(Boolean).join(", "),
     pitchName: pitchName || unspecified,
     date: [
@@ -343,12 +434,11 @@ export async function getMatchDetails(
     price: data.price_millimes / 1000,
     players,
     capacity: data.capacity,
-    organizer:
-      (Array.isArray(organizer)
-        ? organizer[0]?.full_name
-        : organizer?.full_name) ?? "",
+    waitlistCapacity,
+    waitlistedPlayers,
+    organizer,
     status: isFull ? "full" : "available",
-    action: isFull ? "waitlist" : "join",
+    action: !isFull ? "join" : !isWaitlistFull ? "waitlist" : undefined,
     isHomologated: pitch?.is_homologated ?? false,
     participants,
     paymentMethod: data.payment_method,

@@ -62,3 +62,22 @@ export async function cancelMatchReservation(
 
   return data as Reservation;
 }
+
+export async function getMyMatchReservation(
+  matchId: string,
+  userId: string,
+): Promise<Reservation | null> {
+  const { data, error } = await supabase
+    .from("reservations")
+    .select(
+      "id, match_id, player_id, status, reference, price_millimes, created_at, updated_at",
+    )
+    .eq("match_id", matchId)
+    .eq("player_id", userId)
+    .in("status", ["confirmed", "waitlisted"])
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+}

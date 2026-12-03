@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    RefreshControl,
-    View,
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  RefreshControl,
+  View,
 } from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
@@ -27,7 +27,6 @@ export default function OrganizerMatchScreen() {
 
   const matchQuery = useOrganizerMatchDetails(matchId, user?.id);
   const live = useOrganizerMatchLive(matchId, user?.id ?? "");
-  console.log("live", live);
   const handleRefresh = async () => {
     await matchQuery.refetch();
   };

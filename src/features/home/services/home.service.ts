@@ -1,7 +1,7 @@
+import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import type { Match } from "@/features/matches/types/match.types";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
-import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import { supabase } from "@/libs/supabase";
 
 const MATCH_LIMIT = 4;
@@ -14,6 +14,7 @@ const MATCH_SELECT = `
   ends_at,
   format,
   capacity,
+  waitlist_capacity,
   price_millimes,
   status,
   pitches!matches_pitch_id_fkey (
@@ -25,80 +26,66 @@ const MATCH_SELECT = `
       governorate_code,
       delegation_code
     )
-  ),
-  organizer:profiles!matches_organizer_id_fkey (
-    full_name
   )
 `;
 
-function mapMatch(data: any, players: number, language: string, isReserved = false): Match {
-  const start = new Date(data.starts_at);
-  const end = new Date(data.ends_at);
-
-  const duration = Math.round((end.getTime() - start.getTime()) / 60_000);
-
-  const isFull = players >= data.capacity;
-
-  return {
-    id: data.id,
-    title_fr: data.title_fr,
-    title_ar: data.title_ar ?? "",
-    venue: localizedField(data.pitches?.venues?.name_fr, data.pitches?.venues?.name_ar, language)
-      || localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language)
-      || i18n.t("common.notSpecified", { lng: language }),
-    location: getGovernorateAndDelegationLabel(
-      data.pitches?.venues?.governorate_code,
-      data.pitches?.venues?.delegation_code,
-      language,
-    )
-      || i18n.t("common.notSpecified", { lng: language }),
-    date: [
-      start.getFullYear(),
-      String(start.getMonth() + 1).padStart(2, "0"),
-      String(start.getDate()).padStart(2, "0"),
-    ].join("-"),
-    dateLabel: start.toLocaleDateString(undefined, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    }),
-    time: start.toLocaleTimeString(undefined, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-    duration: `${duration} min`,
-    format: data.format,
-    price: data.price_millimes / 1000,
-    players,
-    capacity: data.capacity,
-    organizer: data.organizer?.full_name ?? "",
-    status: isFull ? "full" : "available",
-    action: isFull ? "waitlist" : "join",
-    isReserved,
-  };
+interface MatchReservationCountRow {
+  match_id: string;
+  confirmed_count: number;
+  waitlisted_count: number;
 }
 
-async function getConfirmedPlayers(
+interface MatchOrganizerRow {
+  match_id: string;
+  organizer_name: string;
+}
+
+interface MatchReservationCounts {
+  confirmed: number;
+  waitlisted: number;
+}
+
+async function getMatchReservationCounts(
   matchIds: string[],
-): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
+): Promise<Map<string, MatchReservationCounts>> {
+  const counts = new Map<string, MatchReservationCounts>();
 
   if (matchIds.length === 0) return counts;
 
-  const { data, error } = await supabase
-    .from("reservations")
-    .select("match_id")
-    .in("match_id", matchIds)
-    .eq("status", "confirmed");
+  const { data, error } = await supabase.rpc("get_match_reservation_counts", {
+    p_match_ids: matchIds,
+  });
 
   if (error) throw error;
 
-  for (const reservation of data ?? []) {
-    const current = counts.get(reservation.match_id) ?? 0;
-    counts.set(reservation.match_id, current + 1);
+  for (const row of (data ?? []) as MatchReservationCountRow[]) {
+    counts.set(row.match_id, {
+      confirmed: row.confirmed_count,
+      waitlisted: row.waitlisted_count,
+    });
   }
 
   return counts;
+}
+
+async function getMatchOrganizers(
+  matchIds: string[],
+): Promise<Map<string, string>> {
+  const organizers = new Map<string, string>();
+
+  if (matchIds.length === 0) return organizers;
+
+  const { data, error } = await supabase.rpc("get_match_organizers", {
+    p_match_ids: matchIds,
+  });
+
+  if (error) throw error;
+
+  for (const row of (data ?? []) as MatchOrganizerRow[]) {
+    organizers.set(row.match_id, row.organizer_name ?? "");
+  }
+
+  return organizers;
 }
 
 async function getUserReservedMatchIds(
@@ -121,7 +108,75 @@ async function getUserReservedMatchIds(
   return new Set((data ?? []).map((reservation) => reservation.match_id));
 }
 
-export async function getHomeMatches(userId: string | undefined, language: string): Promise<Match[]> {
+function mapMatch(
+  data: any,
+  players: number,
+  waitlistedPlayers: number,
+  organizer: string,
+  language: string,
+  isReserved = false,
+): Match {
+  const start = new Date(data.starts_at);
+  const end = new Date(data.ends_at);
+
+  const duration = Math.round((end.getTime() - start.getTime()) / 60_000);
+
+  const waitlistCapacity = data.waitlist_capacity ?? 0;
+  const isFull = players >= data.capacity;
+  const isWaitlistFull = waitlistedPlayers >= waitlistCapacity;
+
+  return {
+    id: data.id,
+    title_fr: data.title_fr,
+    title_ar: data.title_ar ?? "",
+    venue:
+      localizedField(
+        data.pitches?.venues?.name_fr,
+        data.pitches?.venues?.name_ar,
+        language,
+      ) ||
+      localizedField(data.pitches?.name_fr, data.pitches?.name_ar, language) ||
+      i18n.t("common.notSpecified", { lng: language }),
+    location:
+      getGovernorateAndDelegationLabel(
+        data.pitches?.venues?.governorate_code,
+        data.pitches?.venues?.delegation_code,
+        language,
+      ) || i18n.t("common.notSpecified", { lng: language }),
+    governorateId: data.pitches?.venues?.governorate_code ?? null,
+    delegationId: data.pitches?.venues?.delegation_code ?? null,
+    date: [
+      start.getFullYear(),
+      String(start.getMonth() + 1).padStart(2, "0"),
+      String(start.getDate()).padStart(2, "0"),
+    ].join("-"),
+    dateLabel: start.toLocaleDateString(undefined, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }),
+    time: start.toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    duration: `${duration} min`,
+    format: data.format,
+    price: data.price_millimes / 1000,
+    players,
+    capacity: data.capacity,
+    waitlistCapacity,
+    waitlistedPlayers,
+    organizer,
+    status: isFull ? "full" : "available",
+    action: !isFull ? "join" : !isWaitlistFull ? "waitlist" : undefined,
+    isReserved,
+  };
+}
+
+export async function getHomeMatches(
+  userId: string | undefined,
+  language: string,
+): Promise<Match[]> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -137,17 +192,30 @@ export async function getHomeMatches(userId: string | undefined, language: strin
   const matches = data ?? [];
   const matchIds = matches.map((match) => match.id);
 
-  const [counts, reservedMatchIds] = await Promise.all([
-    getConfirmedPlayers(matchIds),
+  const [counts, organizers, reservedMatchIds] = await Promise.all([
+    getMatchReservationCounts(matchIds),
+    getMatchOrganizers(matchIds),
     getUserReservedMatchIds(matchIds, userId),
   ]);
 
-  return matches.map((match) =>
-    mapMatch(match, counts.get(match.id) ?? 0, language, reservedMatchIds.has(match.id)),
-  );
+  return matches.map((match) => {
+    const matchCounts = counts.get(match.id);
+
+    return mapMatch(
+      match,
+      matchCounts?.confirmed ?? 0,
+      matchCounts?.waitlisted ?? 0,
+      organizers.get(match.id) ?? "",
+      language,
+      reservedMatchIds.has(match.id),
+    );
+  });
 }
 
-export async function getUpcomingMatch(userId: string, language: string): Promise<Match | null> {
+export async function getUpcomingMatch(
+  userId: string,
+  language: string,
+): Promise<Match | null> {
   const now = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -176,7 +244,19 @@ export async function getUpcomingMatch(userId: string, language: string): Promis
 
   if (!match) return null;
 
-  const counts = await getConfirmedPlayers([match.id]);
+  const [counts, organizers] = await Promise.all([
+    getMatchReservationCounts([match.id]),
+    getMatchOrganizers([match.id]),
+  ]);
 
-  return mapMatch(match, counts.get(match.id) ?? 0, language, true);
+  const matchCounts = counts.get(match.id);
+
+  return mapMatch(
+    match,
+    matchCounts?.confirmed ?? 0,
+    matchCounts?.waitlisted ?? 0,
+    organizers.get(match.id) ?? "",
+    language,
+    true,
+  );
 }

@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, Image, Pressable, View } from "react-native";
 
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { AppScreen, AppText, Button, Card } from "@/components/ui";
+import { usePlayedMatchesCount } from "@/features/profile/hooks/usePlayedMatchesCount";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { getAvatarUrl } from "@/features/profile/services/profileService";
 import { useAuth } from "@/providers/AuthProvider";
@@ -16,6 +17,9 @@ export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
 
   const { data: profile, isLoading, isError, refetch } = useProfile(user?.id);
+
+  const { data: playedMatchesCount = 0, isLoading: isPlayedMatchesLoading } =
+    usePlayedMatchesCount(user?.id);
 
   const isArabic = i18n.resolvedLanguage?.startsWith("ar");
 
@@ -155,9 +159,11 @@ export default function ProfileScreen() {
                 color={colors.secondary.DEFAULT}
               />
             </View>
+
             <AppText variant="headline-lg" color={colors.primary.DEFAULT}>
-              12
+              {isPlayedMatchesLoading ? "..." : playedMatchesCount}
             </AppText>
+
             <AppText variant="body-sm" color={colors.text.secondary}>
               {t("profile.matchesPlayed")}
             </AppText>
@@ -171,11 +177,13 @@ export default function ProfileScreen() {
                 color={colors.secondary.DEFAULT}
               />
             </View>
+
             <AppText variant="headline-sm" color={colors.primary.DEFAULT}>
               {profile?.position
                 ? t(`profile.positions.${profile.position}`)
                 : "—"}
             </AppText>
+
             <AppText variant="body-sm" color={colors.text.secondary}>
               {t("profile.preferredPosition")}
             </AppText>

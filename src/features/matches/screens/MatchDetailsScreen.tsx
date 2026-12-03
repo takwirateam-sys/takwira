@@ -9,8 +9,8 @@ import MatchDetailsHero from "@/features/matches/components/details/MatchDetails
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
 import MatchParticipantsSection from "@/features/matches/components/details/MatchParticipantsSection";
 import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
-import { useConfirmedReservation } from "@/features/reservations/hooks/useConfirmedReservation";
 import { useCreateReservation } from "@/features/reservations/hooks/useCreateReservation";
+import { useMyMatchReservation } from "@/features/reservations/hooks/useMyMatchReservation";
 import { useAuth } from "@/providers/AuthProvider";
 import { colors, spacing } from "@/theme";
 
@@ -25,25 +25,37 @@ export default function MatchDetailsScreen({
   const { user } = useAuth();
 
   const matchQuery = useMatchDetails(matchId);
-
-  const reservationQuery = useConfirmedReservation(matchId, user?.id);
-
+  const reservationQuery = useMyMatchReservation(matchId, user?.id);
   const createReservation = useCreateReservation();
 
   const match = matchQuery.data;
   const reservation = reservationQuery.data;
-  const isReserved = Boolean(reservation);
+
+  const reservationStatus =
+    reservation?.status === "confirmed" || reservation?.status === "waitlisted"
+      ? reservation.status
+      : null;
 
   const handleReserve = async () => {
-    if (isReserved || !match) return;
+    if (reservation || !match || !match.action) return;
 
     try {
-      await createReservation.mutateAsync(matchId);
+      const createdReservation = await createReservation.mutateAsync(matchId);
 
-      router.push({
-        pathname: "/matches/[id]/reservation-confirmed",
-        params: { id: matchId },
-      });
+      await reservationQuery.refetch();
+
+      if (createdReservation.status === "confirmed") {
+        router.push({
+          pathname: "/matches/[id]/reservation-confirmed",
+          params: { id: matchId },
+        });
+
+        return;
+      }
+
+      if (createdReservation.status === "waitlisted") {
+        Alert.alert(t("matches.waitlistedStatus"), t("matches.waitlistJoined"));
+      }
     } catch {
       Alert.alert(
         t("common.errors.generic"),
@@ -53,6 +65,8 @@ export default function MatchDetailsScreen({
   };
 
   const handleViewTicket = () => {
+    if (reservationStatus !== "confirmed") return;
+
     router.push({
       pathname: "/matches/[id]/reservation-confirmed",
       params: { id: matchId, showBackButton: "true" },
@@ -84,7 +98,7 @@ export default function MatchDetailsScreen({
         match && !isLoading && !isError ? (
           <MatchDetailsFooter
             match={match}
-            isReserved={isReserved}
+            reservationStatus={reservationStatus}
             onReserve={handleReserve}
             onViewTicket={handleViewTicket}
             loading={createReservation.isPending}

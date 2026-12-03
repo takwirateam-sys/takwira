@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,10 +10,14 @@ import {
 } from "react-native";
 
 import { AppScreen, AppText, EmptyState } from "@/components/ui";
+import { getDelegationsByGovernorate, TUNISIA_GOVERNORATES } from "@/constants/tunisia-regions";
+import GeoFilterModal from "@/features/matches/components/GeoFilterModal";
 import MatchCard from "@/features/matches/components/MatchCard";
 import { useMatches } from "@/features/matches/hooks/useMatches";
 import { useMyMatches } from "@/features/matches/hooks/useMyMatches";
 import type { Match } from "@/features/matches/types/match.types";
+import { ALL_TUNISIA, filterMatchesByLocation, type GeoFilter } from "@/features/matches/utils/geo-filter";
+import { localizedField } from "@/i18n/localized-field";
 import { useAuth } from "@/providers/AuthProvider";
 import { colors } from "@/theme";
 
@@ -39,7 +44,7 @@ function getWeekStart(date: Date) {
 }
 
 export default function MatchesScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
 
   const matchesQuery = useMatches();
@@ -48,6 +53,9 @@ export default function MatchesScreen() {
   const [activeTab, setActiveTab] = useState<MatchTab>("available");
   const [selectedFilter, setSelectedFilter] = useState<AvailableFilter>("all");
   const [myMatchFilter, setMyMatchFilter] = useState<MyMatchFilter>("upcoming");
+  const [geoFilter, setGeoFilter] = useState<GeoFilter>(ALL_TUNISIA);
+  const [draftGeoFilter, setDraftGeoFilter] = useState<GeoFilter>(ALL_TUNISIA);
+  const [geoModalOpen, setGeoModalOpen] = useState(false);
 
   const isRefreshing =
     activeTab === "available"
@@ -72,7 +80,7 @@ export default function MatchesScreen() {
     [upcomingMatches],
   );
 
-  const filteredMatches = useMemo(() => {
+  const dateFilteredMatches = useMemo(() => {
     if (selectedFilter === "all") return availableMatches;
 
     const today = new Date();
@@ -102,6 +110,33 @@ export default function MatchesScreen() {
       (match) => match.date >= weekStart && match.date <= weekEnd,
     );
   }, [selectedFilter, availableMatches]);
+
+  const filteredMatches = useMemo(
+    () => filterMatchesByLocation(dateFilteredMatches, geoFilter),
+    [dateFilteredMatches, geoFilter],
+  );
+  const draftCount = useMemo(
+    () => filterMatchesByLocation(dateFilteredMatches, draftGeoFilter).length,
+    [dateFilteredMatches, draftGeoFilter],
+  );
+  const language = i18n.resolvedLanguage || i18n.language;
+  const governorate = TUNISIA_GOVERNORATES.find((item) => item.code === geoFilter.governorateId);
+  const delegation = geoFilter.governorateId
+    ? getDelegationsByGovernorate(geoFilter.governorateId).find((item) => item.code === geoFilter.delegationId)
+    : undefined;
+  const geoLabel = [governorate, delegation]
+    .filter((item) => item !== undefined)
+    .map((item) => localizedField(item.name_fr, item.name_ar, language))
+    .join(" • ");
+  const resetGeoFilter = () => {
+    setGeoFilter(ALL_TUNISIA);
+    setDraftGeoFilter(ALL_TUNISIA);
+    setGeoModalOpen(false);
+  };
+  const openGeoFilter = () => {
+    setDraftGeoFilter(geoFilter);
+    setGeoModalOpen(true);
+  };
 
   const displayedMyMatches =
     myMatchFilter === "upcoming" ? upcomingMatches : historyMatches;
@@ -237,6 +272,48 @@ export default function MatchesScreen() {
             );
           })}
         </View>
+
+        {activeTab === "available" && (
+          geoFilter.governorateId ? (
+            <View className="flex-row items-center gap-3 rounded-2xl bg-background-accent p-4">
+              <Ionicons name="location" size={23} color={colors.primary.DEFAULT} />
+              <Pressable onPress={openGeoFilter} accessibilityRole="button" className="flex-1 gap-1">
+                <AppText variant="label-sm" color={colors.secondary.dark}>
+                  {t("matches.geo.active")}
+                </AppText>
+                <AppText variant="label-lg" color={colors.primary.DEFAULT}>{geoLabel}</AppText>
+                {!matchesQuery.isLoading && !matchesQuery.isError && (
+                  <AppText variant="label-sm" color={colors.secondary.dark}>
+                    {t("matches.geo.results", { count: filteredMatches.length })}
+                  </AppText>
+                )}
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={resetGeoFilter} className="rounded-full bg-white px-3 py-2">
+                <AppText variant="label-md" color={colors.status.error}>✕ {t("matches.geo.clear")}</AppText>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              onPress={openGeoFilter}
+              accessibilityRole="button"
+              className="flex-row items-center gap-3 rounded-2xl border border-border bg-white p-4"
+            >
+              <Ionicons name="location" size={23} color={colors.primary.DEFAULT} />
+              <View className="flex-1">
+                <AppText variant="label-lg" color={colors.primary.DEFAULT}>
+                  {t("matches.geo.allTunisia")} ▾
+                </AppText>
+                <AppText variant="body-sm" color={colors.text.secondary}>
+                  {t("matches.geo.chooseLocation")}
+                </AppText>
+              </View>
+              <View className="flex-row items-center gap-1 rounded-full bg-background-subtle px-3 py-2">
+                <Ionicons name="options-outline" size={14} color={colors.primary.DEFAULT} />
+                <AppText variant="label-sm" color={colors.primary.DEFAULT}>{t("matches.geo.all")}</AppText>
+              </View>
+            </Pressable>
+          )
+        )}
 
         {/* Filtres */}
         <View className="flex-row flex-wrap gap-2">
@@ -382,7 +459,26 @@ export default function MatchesScreen() {
             </View>
           )}
         </View>
+        {activeTab === "available" && geoFilter.governorateId && (
+          <Pressable accessibilityRole="button" onPress={resetGeoFilter} className="items-center py-2">
+            <AppText variant="label-md" color={colors.status.error}>
+              ✕ {t("matches.geo.resetFilter")}
+            </AppText>
+          </Pressable>
+        )}
       </View>
+      <GeoFilterModal
+        visible={geoModalOpen}
+        selection={draftGeoFilter}
+        count={draftCount}
+        resultsReady={!matchesQuery.isLoading && !matchesQuery.isError}
+        onChange={setDraftGeoFilter}
+        onClose={() => setGeoModalOpen(false)}
+        onApply={() => {
+          setGeoFilter(draftGeoFilter);
+          setGeoModalOpen(false);
+        }}
+      />
     </AppScreen>
   );
 }

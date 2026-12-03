@@ -32,24 +32,30 @@ export default function MatchCard({
   const isUpcoming = mode === "upcoming";
   const isHistory = mode === "history";
 
-  // Vérifie la réservation depuis la donnée du match ou la prop.
   const isMatchReserved = isReserved || Boolean(match.isReserved);
 
-  const progress = Math.min((match.players / match.capacity) * 100, 100);
+  const progress =
+    match.capacity > 0
+      ? Math.min((match.players / match.capacity) * 100, 100)
+      : 0;
 
   const actionLabels = {
-    reserve: "matches.reserve",
     join: "matches.join",
     waitlist: "matches.waitlist",
   } as const;
 
   const actionIcons = {
-    reserve: "arrow-forward",
     join: "add",
     waitlist: "hourglass",
   } as const;
 
-  const action = match.action ?? "reserve";
+  const action = match.action ?? (isFull ? undefined : "join");
+
+  const isRegistrationClosed =
+    !isUpcoming && !isMatchReserved && isFull && !action;
+
+  console.log("organizer match card", match.organizer);
+  const showWaitlistCount = isFull && match.waitlistCapacity > 0;
 
   // Historical card
   if (isHistory) {
@@ -265,6 +271,21 @@ export default function MatchCard({
             style={{ width: `${progress}%` }}
           />
         </View>
+
+        {showWaitlistCount && (
+          <AppRow align="center" gap={spacing.s1}>
+            <Ionicons
+              name="hourglass-outline"
+              size={14}
+              color={colors.text.secondary}
+            />
+            <AppText variant="body-sm" color={colors.text.secondary}>
+              {t("matches.waitlistedPlayers", {
+                count: match.waitlistedPlayers,
+              })}
+            </AppText>
+          </AppRow>
+        )}
       </View>
 
       <AppRow justify="space-between" gap={spacing.s2}>
@@ -284,13 +305,13 @@ export default function MatchCard({
 
         <Pressable
           onPress={() => onPress?.(match)}
-          disabled={!onPress}
+          disabled={!onPress || isRegistrationClosed}
           className={`flex-row items-center gap-2 rounded-full px-4 py-3 ${
             isUpcoming
               ? "bg-primary"
               : isMatchReserved
                 ? "bg-background-accent"
-                : isFull
+                : isRegistrationClosed
                   ? "bg-background-subtle"
                   : "bg-primary"
           }`}
@@ -301,14 +322,18 @@ export default function MatchCard({
                 ? "ticket-outline"
                 : isMatchReserved
                   ? "checkmark-circle"
-                  : actionIcons[action]
+                  : isRegistrationClosed
+                    ? "lock-closed-outline"
+                    : action
+                      ? actionIcons[action]
+                      : "add"
             }
             size={16}
             color={
               isMatchReserved
                 ? colors.secondary.dark
-                : isFull && !isUpcoming
-                  ? colors.status.error
+                : isRegistrationClosed
+                  ? colors.text.secondary
                   : colors.text.inverse
             }
           />
@@ -318,8 +343,8 @@ export default function MatchCard({
             color={
               isMatchReserved
                 ? colors.secondary.dark
-                : isFull && !isUpcoming
-                  ? colors.primary.DEFAULT
+                : isRegistrationClosed
+                  ? colors.text.secondary
                   : colors.text.inverse
             }
           >
@@ -327,7 +352,11 @@ export default function MatchCard({
               ? t("matches.viewTicket")
               : isMatchReserved
                 ? t("matches.reserved")
-                : t(actionLabels[action])}
+                : isRegistrationClosed
+                  ? t("matches.registrationClosed")
+                  : action
+                    ? t(actionLabels[action])
+                    : t("matches.join")}
           </AppText>
         </Pressable>
       </AppRow>

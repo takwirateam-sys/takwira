@@ -159,3 +159,15 @@ export async function saveMyProfile({
 
   return mapDataToUserProfile(data);
 }
+
+export async function getMyPlayedMatchesCount(
+  userId?: string,
+): Promise<number> {
+  if (!userId) return 0;
+
+  const { data, error } = await supabase.rpc("get_my_played_matches_count");
+
+  if (error) throw new Error(error.message);
+
+  return data ?? 0;
+}

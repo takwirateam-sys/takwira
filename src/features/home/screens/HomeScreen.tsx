@@ -45,7 +45,6 @@ export default function HomeScreen() {
   const levelLabel = profile?.skill_level
     ? t(`profile.skillLevels.${profile.skill_level}`)
     : "";
-
   const matches = homeMatchesQuery.data ?? [];
 
   const filteredMatches = useMemo(() => {
