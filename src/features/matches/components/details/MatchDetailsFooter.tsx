@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { AppText, Button } from "@/components/ui";
 import type { MatchDetails } from "@/features/matches/types/match-details.types";
@@ -11,16 +11,20 @@ interface MatchDetailsFooterProps {
   match: MatchDetails;
   onReserve: () => void;
   onViewTicket: () => void;
+  onLeaveWaitlist: () => void;
   reservationStatus?: ReservationStatus;
   loading?: boolean;
+  leaveLoading?: boolean;
 }
 
 export default function MatchDetailsFooter({
   match,
   onReserve,
   onViewTicket,
+  onLeaveWaitlist,
   reservationStatus = null,
   loading = false,
+  leaveLoading = false,
 }: MatchDetailsFooterProps) {
   const { t } = useTranslation();
 
@@ -35,19 +39,36 @@ export default function MatchDetailsFooter({
 
   const buttonLabel = isConfirmed
     ? t("matches.viewTicket")
-    : isWaitlisted
-      ? t("matches.waitlistedStatus")
-      : isRegistrationClosed
-        ? t("matches.registrationClosed")
-        : isWaitlistAction
-          ? t("matches.waitlist")
-          : t("matches.details.reserve");
+    : isRegistrationClosed
+      ? t("matches.registrationClosed")
+      : isWaitlistAction
+        ? t("matches.waitlist")
+        : t("matches.details.reserve");
 
   const isDisabled =
     loading ||
-    isWaitlisted ||
     isRegistrationClosed ||
     (!isConfirmed && !match.action);
+
+  if (isWaitlisted) {
+    return (
+      <View className="border-t border-border bg-background-surface px-5 pt-4 pb-9">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: leaveLoading }}
+          disabled={leaveLoading}
+          onPress={onLeaveWaitlist}
+          className="min-h-12 items-center justify-center rounded-full border border-red-200 bg-red-50 px-4"
+        >
+          <AppText variant="label-md" color={colors.status?.danger ?? "#C62828"}>
+            {leaveLoading
+              ? t("reservations.leavingWaitlist")
+              : t("reservations.leaveWaitlist")}
+          </AppText>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-row items-center gap-4 border-t border-border bg-background-surface px-5 pt-4 pb-9">
