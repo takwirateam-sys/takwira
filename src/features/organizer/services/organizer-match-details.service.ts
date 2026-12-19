@@ -1,8 +1,8 @@
 import type { MatchFormat } from "@/features/matches/types/match.types";
 import type {
-    OrganizerMatchDetails,
-    OrganizerMatchGoal,
-    OrganizerMatchPlayer,
+  OrganizerMatchDetails,
+  OrganizerMatchGoal,
+  OrganizerMatchPlayer,
 } from "@/features/organizer/types/organizer-match-details.types";
 import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import i18n from "@/i18n";
@@ -60,6 +60,8 @@ export async function getOrganizerMatchDetails(
         id,
         reference,
         status,
+        attendance_status,
+        attendance_method,
         player:profiles!reservations_player_id_fkey (
           id,
           full_name,
@@ -67,7 +69,6 @@ export async function getOrganizerMatchDetails(
           position,
           skill_level
         )
-          
       )
     `,
     )
@@ -82,7 +83,6 @@ export async function getOrganizerMatchDetails(
   }
 
   const pitch = Array.isArray(data.pitches) ? data.pitches[0] : data.pitches;
-
   const venue = Array.isArray(pitch?.venues) ? pitch.venues[0] : pitch?.venues;
   const unspecified = i18n.t("common.notSpecified", { lng: language });
   const location = getGovernorateAndDelegationLabel(
@@ -114,6 +114,8 @@ export async function getOrganizerMatchDetails(
           avatarUrl,
           position: player.position,
           skillLevel: player.skill_level,
+          attendanceStatus: reservation.attendance_status,
+          attendanceMethod: reservation.attendance_method,
         },
       ];
     });
@@ -134,6 +136,7 @@ export async function getOrganizerMatchDetails(
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
   return {
     id: data.id,
     title: data.title_fr,

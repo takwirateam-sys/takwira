@@ -1,15 +1,16 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { organizerMatchDetailsKeys } from "@/features/organizer/hooks/useOrganizerMatchDetails";
 import { validatePlayerQr } from "@/features/organizer/services/validate-player-qr.service";
 
-export function useValidatePlayerQr() {
+export function useValidatePlayerQr(matchId: string) {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({
-      matchId,
-      playerId,
-    }: {
-      matchId: string;
-      playerId: string;
-    }) => validatePlayerQr(matchId, playerId),
+    mutationFn: (playerId: string) => validatePlayerQr(matchId, playerId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...organizerMatchDetailsKeys.all, matchId],
+      }),
   });
 }

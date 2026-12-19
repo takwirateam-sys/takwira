@@ -16,12 +16,13 @@ export default function OrganizerQrScannerScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const matchId = typeof id === "string" ? id : "";
 
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [invalidQr, setInvalidQr] = useState(false);
 
-  const validation = useValidatePlayerQr();
+  const validation = useValidatePlayerQr(matchId);
 
   const handleScan = async ({ data }: { data: string }) => {
     if (scanned || validation.isPending) return;
@@ -31,16 +32,13 @@ export default function OrganizerQrScannerScreen() {
 
     const playerId = data.trim();
 
-    if (!UUID_REGEX.test(playerId) || typeof id !== "string") {
+    if (!UUID_REGEX.test(playerId) || !matchId) {
       setInvalidQr(true);
       return;
     }
 
     try {
-      await validation.mutateAsync({
-        matchId: id,
-        playerId,
-      });
+      await validation.mutateAsync(playerId);
     } catch {
       // L'erreur est affichée dans le résultat ci-dessous.
     }

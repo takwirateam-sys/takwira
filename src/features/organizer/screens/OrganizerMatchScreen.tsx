@@ -24,27 +24,40 @@ export default function OrganizerMatchScreen() {
   const { user } = useAuth();
 
   const matchId = typeof id === "string" ? id : "";
+  const organizerId = user?.id ?? "";
 
-  const matchQuery = useOrganizerMatchDetails(matchId, user?.id);
-  const live = useOrganizerMatchLive(matchId, user?.id ?? "");
+  const matchQuery = useOrganizerMatchDetails(matchId, organizerId);
+  const live = useOrganizerMatchLive(matchId, organizerId);
+  const players = matchQuery.data?.players ?? [];
+  const uncheckedCount = players.filter(
+    (player) => player.attendanceStatus === null,
+  ).length;
+
   const handleRefresh = async () => {
     await matchQuery.refetch();
   };
 
   const handleStartMatch = async () => {
+    if (uncheckedCount > 0) {
+      Alert.alert(
+        t("organizer.attendance.reviewTitle"),
+        t("organizer.attendance.reviewMessage", { count: uncheckedCount }),
+      );
+      return;
+    }
+
     try {
       await live.start.mutateAsync();
-
       router.push({
         pathname: "/organizer/matches/[id]/live",
         params: { id: matchId },
       });
     } catch (error) {
       Alert.alert(
-        "Erreur",
+        t("common.errors.generic"),
         error instanceof Error
           ? error.message
-          : "Impossible de démarrer le match.",
+          : t("organizer.attendance.startError"),
       );
     }
   };
@@ -80,7 +93,6 @@ export default function OrganizerMatchScreen() {
             <AppText color={colors.text.secondary}>
               {t("organizer.details.loadError")}
             </AppText>
-
             <Pressable onPress={() => void matchQuery.refetch()}>
               <AppText variant="label-md" color={colors.primary.DEFAULT}>
                 {t("common.actions.retry")}
@@ -95,21 +107,28 @@ export default function OrganizerMatchScreen() {
           </View>
         ) : (
           <>
-            <Button
-              fullWidth
-              onPress={() =>
-                router.push({
-                  pathname: "/organizer/matches/[id]/scanner",
-                  params: { id: matchId },
-                })
-              }
-            >
-              {t("organizer.scanner.open")}
-            </Button>
+            {!matchQuery.data.startedAt ? (
+              <Button
+                fullWidth
+                onPress={() =>
+                  router.push({
+                    pathname: "/organizer/matches/[id]/scanner",
+                    params: { id: matchId },
+                  })
+                }
+              >
+                {t("organizer.scanner.open")}
+              </Button>
+            ) : null}
 
             <OrganizerMatchInfo match={matchQuery.data} />
 
-            <OrganizerMatchPlayers players={matchQuery.data.players} />
+            <OrganizerMatchPlayers
+              players={matchQuery.data.players}
+              matchId={matchId}
+              organizerId={organizerId}
+              editable={!matchQuery.data.startedAt && !matchQuery.data.finishedAt}
+            />
 
             {!matchQuery.data.startedAt && !matchQuery.data.finishedAt ? (
               <Button
@@ -117,7 +136,9 @@ export default function OrganizerMatchScreen() {
                 disabled={live.start.isPending}
                 onPress={() => void handleStartMatch()}
               >
-                {live.start.isPending ? "Démarrage..." : "Démarrer le match"}
+                {live.start.isPending
+                  ? t("organizer.attendance.starting")
+                  : t("organizer.attendance.startMatch")}
               </Button>
             ) : null}
 
