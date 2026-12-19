@@ -91,21 +91,21 @@ async function getMatchOrganizers(
 async function getUserReservedMatchIds(
   matchIds: string[],
   userId?: string,
-): Promise<Set<string>> {
+): Promise<Map<string, "confirmed" | "waitlisted">> {
   if (!userId || matchIds.length === 0) {
-    return new Set();
+    return new Map();
   }
 
   const { data, error } = await supabase
     .from("reservations")
-    .select("match_id")
+    .select("match_id, status")
     .eq("player_id", userId)
     .in("status", ["confirmed", "waitlisted"])
     .in("match_id", matchIds);
 
   if (error) throw error;
 
-  return new Set((data ?? []).map((reservation) => reservation.match_id));
+  return new Map((data ?? []).map((reservation) => [reservation.match_id, reservation.status as "confirmed" | "waitlisted"]));
 }
 
 function mapMatch(
@@ -201,7 +201,7 @@ export async function getHomeMatches(
   return matches.map((match) => {
     const matchCounts = counts.get(match.id);
 
-    return mapMatch(
+    const mapped = mapMatch(
       match,
       matchCounts?.confirmed ?? 0,
       matchCounts?.waitlisted ?? 0,
@@ -209,6 +209,8 @@ export async function getHomeMatches(
       language,
       reservedMatchIds.has(match.id),
     );
+    mapped.reservationStatus = reservedMatchIds.get(match.id);
+    return mapped;
   });
 }
 
