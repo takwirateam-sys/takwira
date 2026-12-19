@@ -1,3 +1,4 @@
+import type { MatchFormat } from "@/features/matches/types/match.types";
 import type {
     OrganizerMatchDetails,
     OrganizerMatchGoal,
@@ -156,7 +157,7 @@ export async function getOrganizerMatchDetails(
       hour: "2-digit",
       minute: "2-digit",
     }),
-    format: data.format,
+    format: data.format as MatchFormat,
     capacity: data.capacity,
     priceMillimes: data.price_millimes,
     status: data.status,
