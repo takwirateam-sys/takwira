@@ -1,3 +1,5 @@
+import type { MatchFormat } from "@/features/matches/types/match.types";
+
 export type OrganizerMatchStatus =
   | "upcoming"
   | "reception"
@@ -16,7 +18,7 @@ export interface OrganizerMatch {
   dateLabel: string;
   time: string;
   endTime: string;
-  format: string;
+  format: MatchFormat;
   players: number;
   capacity: number;
   status: OrganizerMatchStatus;
