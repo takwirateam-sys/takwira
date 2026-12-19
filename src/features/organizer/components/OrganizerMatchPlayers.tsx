@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, View } from "react-native";
+import { Alert, Image, Pressable, View } from "react-native";
 
 import { AppText, Card } from "@/components/ui";
 import { useSetPlayerAttendance } from "@/features/organizer/hooks/useSetPlayerAttendance";
@@ -149,10 +149,16 @@ export default function OrganizerMatchPlayers({
                     <Pressable
                       disabled={attendanceMutation.isPending || isPresent}
                       onPress={() =>
-                        attendanceMutation.mutate({
-                          playerId: player.id,
-                          attendanceStatus: "present",
-                        })
+                        attendanceMutation.mutate(
+                          {
+                            playerId: player.id,
+                            attendanceStatus: "present",
+                          },
+                          {
+                            onError: () =>
+                              Alert.alert(t("common.errors.generic")),
+                          },
+                        )
                       }
                       className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl px-3 py-2.5 ${isPresent ? "bg-green-100" : "bg-background-accent"}`}
                     >
@@ -171,10 +177,16 @@ export default function OrganizerMatchPlayers({
                     <Pressable
                       disabled={attendanceMutation.isPending || isAbsent}
                       onPress={() =>
-                        attendanceMutation.mutate({
-                          playerId: player.id,
-                          attendanceStatus: "absent",
-                        })
+                        attendanceMutation.mutate(
+                          {
+                            playerId: player.id,
+                            attendanceStatus: "absent",
+                          },
+                          {
+                            onError: () =>
+                              Alert.alert(t("common.errors.generic")),
+                          },
+                        )
                       }
                       className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl px-3 py-2.5 ${isAbsent ? "bg-red-100" : "bg-background-accent"}`}
                     >
