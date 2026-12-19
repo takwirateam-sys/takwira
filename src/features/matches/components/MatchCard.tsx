@@ -214,6 +214,31 @@ export default function MatchCard({
         </View>
       </AppRow>
 
+      {isUpcoming && match.reservationStatus === "waitlisted" && (
+        <View className="gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3">
+          <AppRow align="center" justify="space-between" gap={spacing.s2}>
+            <AppRow align="center" gap={spacing.s2}>
+              <Ionicons name="time-outline" size={17} color="#A16207" />
+              <AppText variant="label-md" color="#854D0E">
+                {t("matches.waitlistedStatus")}
+              </AppText>
+            </AppRow>
+            {typeof match.waitlistPosition === "number" &&
+              typeof match.waitlistTotal === "number" && (
+                <AppText variant="label-md" color="#854D0E">
+                  {t("matches.waitlistPosition", {
+                    position: match.waitlistPosition,
+                    total: match.waitlistTotal,
+                  })}
+                </AppText>
+              )}
+          </AppRow>
+          <AppText variant="body-sm" color="#854D0E">
+            {t("matches.waitlistPromotionHint")}
+          </AppText>
+        </View>
+      )}
+
       <AppRow
         className="rounded-xl bg-background px-3 py-3"
         justify="space-between"
@@ -318,8 +343,10 @@ export default function MatchCard({
         >
           <Ionicons
             name={
-              isUpcoming
-                ? "ticket-outline"
+              isUpcoming && match.reservationStatus === "waitlisted"
+                ? "information-circle-outline"
+                : isUpcoming
+                  ? "ticket-outline"
                 : isMatchReserved
                   ? "checkmark-circle"
                   : isRegistrationClosed
@@ -348,8 +375,10 @@ export default function MatchCard({
                   : colors.text.inverse
             }
           >
-            {isUpcoming
-              ? t("matches.viewTicket")
+            {isUpcoming && match.reservationStatus === "waitlisted"
+              ? t("matches.viewDetails")
+              : isUpcoming
+                ? t("matches.viewTicket")
               : isMatchReserved
                 ? t("matches.reserved")
                 : isRegistrationClosed
