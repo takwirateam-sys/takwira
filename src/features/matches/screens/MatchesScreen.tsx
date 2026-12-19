@@ -71,13 +71,17 @@ export default function MatchesScreen() {
     }
   };
 
-  const availableMatches = matchesQuery.data ?? [];
-
   const upcomingMatches = myMatchesQuery.data?.upcoming ?? [];
   const historyMatches = myMatchesQuery.data?.history ?? [];
   const reservedMatchIds = useMemo(
     () => new Set(upcomingMatches.map((match) => match.id)),
     [upcomingMatches],
+  );
+  // Un match avec une réservation active (confirmée ou en attente)
+  // appartient à « Mes matchs », jamais à « Disponible ».
+  const availableMatches = useMemo(
+    () => (matchesQuery.data ?? []).filter((match) => !reservedMatchIds.has(match.id)),
+    [matchesQuery.data, reservedMatchIds],
   );
 
   const dateFilteredMatches = useMemo(() => {
@@ -422,10 +426,7 @@ export default function MatchesScreen() {
                     key={match.id}
                     match={match}
                     mode="available"
-                    isReserved={reservedMatchIds.has(match.id)}
-                    onPress={
-                      reservedMatchIds.has(match.id) ? openTicket : openMatch
-                    }
+                    onPress={openMatch}
                   />
                 ))}
               </View>
