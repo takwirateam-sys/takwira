@@ -8,10 +8,12 @@ import MatchDetailsHeader from "@/features/matches/components/details/MatchDetai
 import MatchDetailsHero from "@/features/matches/components/details/MatchDetailsHero";
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
 import MatchParticipantsSection from "@/features/matches/components/details/MatchParticipantsSection";
+import WaitlistPositionCard from "@/features/matches/components/details/WaitlistPositionCard";
 import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
 import { useCancelReservation } from "@/features/reservations/hooks/useCancelReservation";
 import { useCreateReservation } from "@/features/reservations/hooks/useCreateReservation";
 import { useMyMatchReservation } from "@/features/reservations/hooks/useMyMatchReservation";
+import { useMyWaitlistPosition } from "@/features/reservations/hooks/useMyWaitlistPosition";
 import { useAuth } from "@/providers/AuthProvider";
 import { colors, spacing } from "@/theme";
 
@@ -37,6 +39,12 @@ export default function MatchDetailsScreen({
     reservation?.status === "confirmed" || reservation?.status === "waitlisted"
       ? reservation.status
       : null;
+
+  const waitlistPositionQuery = useMyWaitlistPosition(
+    matchId,
+    user?.id,
+    reservationStatus === "waitlisted",
+  );
 
   const handleReserve = async () => {
     if (reservation || !match || !match.action) return;
@@ -169,6 +177,12 @@ export default function MatchDetailsScreen({
         ) : (
           <>
             <MatchDetailsHero match={match} />
+            {reservationStatus === "waitlisted" && (
+              <WaitlistPositionCard
+                position={waitlistPositionQuery.data ?? undefined}
+                loading={waitlistPositionQuery.isLoading}
+              />
+            )}
             <MatchParticipantsSection match={match} />
             <MatchInstructionsSection match={match} />
           </>
