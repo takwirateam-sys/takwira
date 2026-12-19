@@ -289,13 +289,13 @@ const fr = {
     },
     scanner: {
       title: "Scanner un joueur",
-      description: "Vérifiez sa réservation pour ce match.",
+      description: "Scannez le QR code pour confirmer sa présence.",
       permission:
         "L'accès à la caméra est nécessaire pour scanner les QR codes.",
       allowCamera: "Autoriser la caméra",
       alignQr: "Placez le QR code dans le cadre",
       checking: "Vérification de la réservation...",
-      valid: "Réservation valide",
+      valid: "Présence confirmée",
       invalid: "Réservation invalide",
       invalidQr: "Ce QR code n'est pas reconnu.",
       notRegistered:
