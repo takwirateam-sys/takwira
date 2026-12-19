@@ -452,7 +452,11 @@ export default function MatchesScreen() {
                   match={match}
                   mode={myMatchFilter}
                   onPress={
-                    myMatchFilter === "upcoming" ? openTicket : undefined
+                    myMatchFilter === "upcoming"
+                      ? match.reservationStatus === "waitlisted"
+                        ? openMatch
+                        : openTicket
+                      : undefined
                   }
                 />
               ))}
