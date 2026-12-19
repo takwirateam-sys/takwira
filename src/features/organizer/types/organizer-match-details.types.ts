@@ -1,5 +1,7 @@
 import type { MatchFormat } from "@/features/matches/types/match.types";
 
+export type PlayerAttendanceStatus = "present" | "absent" | null;
+
 export interface OrganizerMatchPlayer {
   id: string;
   reservationId: string;
@@ -8,6 +10,8 @@ export interface OrganizerMatchPlayer {
   avatarUrl: string | null;
   position: string | null;
   skillLevel: string | null;
+  attendanceStatus: PlayerAttendanceStatus;
+  attendanceMethod: "qr" | "manual" | null;
 }
 
 export interface OrganizerMatchDetails {
