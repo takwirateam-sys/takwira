@@ -15,6 +15,8 @@ export function useHomeMatches(userId?: string) {
   return useQuery({
     queryKey: [...homeMatchesKeys.list(userId), language],
     queryFn: () => getHomeMatches(userId, language),
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 }
