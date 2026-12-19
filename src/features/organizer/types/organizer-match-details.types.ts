@@ -1,3 +1,5 @@
+import type { MatchFormat } from "@/features/matches/types/match.types";
+
 export interface OrganizerMatchPlayer {
   id: string;
   reservationId: string;
@@ -21,7 +23,7 @@ export interface OrganizerMatchDetails {
   dateLabel: string;
   startTime: string;
   endTime: string;
-  format: string;
+  format: MatchFormat;
   capacity: number;
   priceMillimes: number;
   status: string;
