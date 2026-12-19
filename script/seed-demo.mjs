@@ -70,12 +70,12 @@ const matchesData = [
     2,
   ],
   ["Match du samedi - مباراة السبت", 1, "published", 10, 10000, 0],
-  ["Soirée football - سهرة كرة القدم", 2, "published", 14, 12000, 1],
+  ["Soirée football - سهرة كرة القدم", 2, "published", 12, 12000, 1],
   ["Rencontre sportive - لقاء رياضي", 3, "cancelled", 10, 9000, 2],
   ["Tournoi des amis - دورة الأصدقاء", 5, "draft", 14, 15000, 0],
   ["Match des étoiles - مباراة النجوم", 7, "published", 10, 12000, 1],
   ["Football nocturne - كرة القدم الليلية", 10, "published", 10, 10000, 2],
-  ["Grand rendez-vous - الموعد الكبير", 14, "published", 14, 15000, 0],
+  ["Grand rendez-vous - الموعد الكبير", 14, "published", 16, 15000, 0],
 ];
 
 function matchDate(days, hour = 19) {
@@ -192,7 +192,7 @@ async function createMatches(users, pitches) {
       title_ar: title.split(" - ")[1],
       starts_at: start.toISOString(),
       ends_at: end.toISOString(),
-      format: capacity === 14 ? "7v7" : "5v5",
+      format: `${capacity / 2}v${capacity / 2}`,
       capacity,
       price_millimes: price,
       payment_method: i % 2 === 0 ? "on_site" : "online",
