@@ -68,7 +68,7 @@ const arTN = {
     },
     playersCount: "{{players}}/{{capacity}} لاعب",
     activePlayers: "لاعبين يستناو فيك",
-    matchFormats: "5 ضد 5 · 7 ضد 7 · 11 ضد 11",
+    matchFormats: "5 ضد 5 · 6 ضد 6 · 7 ضد 7 · 8 ضد 8",
     matchesTonight: "12 ماتش الليلة",
     matchCount: "{{count}} ماتش",
     playerGreeting: "عسلامة {{name}} 👋",
