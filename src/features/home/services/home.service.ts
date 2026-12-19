@@ -100,7 +100,7 @@ async function getUserReservedMatchIds(
     .from("reservations")
     .select("match_id")
     .eq("player_id", userId)
-    .eq("status", "confirmed")
+    .in("status", ["confirmed", "waitlisted"])
     .in("match_id", matchIds);
 
   if (error) throw error;
