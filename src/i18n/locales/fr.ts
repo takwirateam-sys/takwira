@@ -70,7 +70,7 @@ const fr = {
     },
     playersCount: "{{players}}/{{capacity}} joueurs",
     activePlayers: "Des joueurs t'attendent",
-    matchFormats: "5v5 · 7v7 · 11v11",
+    matchFormats: "5v5 · 6v6 · 7v7 · 8v8",
     matchesTonight: "12 matchs ce soir",
     matchCount: "{{count}} matchs",
     playerGreeting: "Bonjour, {{name}} 👋",
