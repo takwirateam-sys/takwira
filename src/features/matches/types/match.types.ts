@@ -24,4 +24,7 @@ export interface Match {
   isReserved?: boolean;
   waitlistCapacity: number;
   waitlistedPlayers: number;
+  reservationStatus?: "confirmed" | "waitlisted";
+  waitlistPosition?: number;
+  waitlistTotal?: number;
 }
