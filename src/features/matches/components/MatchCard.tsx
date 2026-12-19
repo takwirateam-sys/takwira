@@ -214,6 +214,15 @@ export default function MatchCard({
         </View>
       </AppRow>
 
+      {mode === "available" && match.reservationStatus === "waitlisted" && (
+        <View className="flex-row items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
+          <Ionicons name="time-outline" size={17} color="#A16207" />
+          <AppText variant="label-md" color="#854D0E">
+            {t("matches.waitlistedStatus")}
+          </AppText>
+        </View>
+      )}
+
       {isUpcoming && match.reservationStatus === "waitlisted" && (
         <View className="gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3">
           <AppRow align="center" justify="space-between" gap={spacing.s2}>
