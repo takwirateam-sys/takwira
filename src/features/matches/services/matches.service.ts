@@ -209,7 +209,8 @@ export async function getAvailableMatches(language: string): Promise<Match[]> {
 }
 
 /**
- * Matchs auxquels le joueur possède une réservation confirmée.
+ * Matchs à venir réservés ou en liste d'attente.
+ * L'historique reste limité aux réservations confirmées.
  */
 export async function getMyMatches(
   userId: string,
@@ -220,39 +221,51 @@ export async function getMyMatches(
     .select(
       `
       id,
+      status,
       match:matches!inner (
         ${MATCH_SELECT}
       )
     `,
     )
     .eq("player_id", userId)
-    .eq("status", "confirmed");
+    .in("status", ["confirmed", "waitlisted"]);
 
   if (error) throw error;
 
   const reservations = (data ?? [])
     .filter((reservation) => reservation.match)
-    .map((reservation) => reservation.match as any);
+    .map((reservation) => ({
+      match: reservation.match as any,
+      reservationStatus: reservation.status as "confirmed" | "waitlisted",
+    }));
 
-  const upcomingData = reservations.filter(
-    (match) =>
+  const upcomingReservations = reservations.filter(
+    ({ match }) =>
       match.status === "published" &&
       new Date(match.starts_at).getTime() > Date.now(),
   );
 
-  const historyData = reservations.filter(
-    (match) => match.status === "completed",
+  const historyReservations = reservations.filter(
+    ({ match, reservationStatus }) =>
+      reservationStatus === "confirmed" && match.status === "completed",
   );
 
-  upcomingData.sort(
-    (a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+  upcomingReservations.sort(
+    (a, b) =>
+      new Date(a.match.starts_at).getTime() -
+      new Date(b.match.starts_at).getTime(),
   );
 
-  historyData.sort(
-    (a, b) => new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime(),
+  historyReservations.sort(
+    (a, b) =>
+      new Date(b.match.starts_at).getTime() -
+      new Date(a.match.starts_at).getTime(),
   );
 
-  const allMatches = [...upcomingData, ...historyData];
+  const allMatches = [
+    ...upcomingReservations.map(({ match }) => match),
+    ...historyReservations.map(({ match }) => match),
+  ];
   const matchIds = [...new Set(allMatches.map((match) => match.id))];
 
   const [counts, organizers] = await Promise.all([
@@ -260,21 +273,51 @@ export async function getMyMatches(
     getMatchOrganizers(matchIds),
   ]);
 
-  const mapWithCounts = (match: any) => {
+  const mapWithCounts = (match: any, reservationStatus: "confirmed" | "waitlisted") => {
     const matchCounts = counts.get(match.id);
-
-    return mapMatch(
+    const mapped = mapMatch(
       match,
       matchCounts?.confirmed ?? 0,
       matchCounts?.waitlisted ?? 0,
       organizers.get(match.id) ?? "",
       language,
     );
+
+    mapped.reservationStatus = reservationStatus;
+    return mapped;
   };
 
+  const upcoming = await Promise.all(
+    upcomingReservations.map(async ({ match, reservationStatus }) => {
+      const mapped = mapWithCounts(match, reservationStatus);
+
+      if (reservationStatus === "waitlisted") {
+        const { data: positionData, error: positionError } = await supabase.rpc(
+          "get_my_waitlist_position",
+          { p_match_id: match.id },
+        );
+
+        if (positionError) throw positionError;
+
+        const position = Array.isArray(positionData)
+          ? positionData[0]
+          : positionData;
+
+        if (position) {
+          mapped.waitlistPosition = position.queue_position;
+          mapped.waitlistTotal = position.queue_total;
+        }
+      }
+
+      return mapped;
+    }),
+  );
+
   return {
-    upcoming: upcomingData.map(mapWithCounts),
-    history: historyData.map(mapWithCounts),
+    upcoming,
+    history: historyReservations.map(({ match, reservationStatus }) =>
+      mapWithCounts(match, reservationStatus),
+    ),
   };
 }
 
