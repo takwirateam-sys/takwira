@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { RefreshControl, View } from "react-native";
 
 import { AppRow, AppScreen, AppText } from "@/components/ui";
 import AvailableMatchesSection from "@/features/home/components/AvailableMatchesSection";
@@ -73,6 +73,19 @@ export default function HomeScreen() {
       headerBackgroundColor={colors.background.surface}
       headerContainerStyle={{ paddingBottom: spacing.s8 }}
       header={<HomeHeader />}
+      refreshControl={
+        <RefreshControl
+          refreshing={homeMatchesQuery.isRefetching || upcomingMatchQuery.isRefetching}
+          onRefresh={() => {
+            void Promise.all([
+              homeMatchesQuery.refetch(),
+              upcomingMatchQuery.refetch(),
+            ]);
+          }}
+          tintColor={colors.primary.DEFAULT}
+          colors={[colors.primary.DEFAULT]}
+        />
+      }
     >
       <View className="gap-6 px-5 pt-3">
         <WelcomeSection
