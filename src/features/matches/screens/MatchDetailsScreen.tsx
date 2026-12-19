@@ -9,6 +9,7 @@ import MatchDetailsHero from "@/features/matches/components/details/MatchDetails
 import MatchInstructionsSection from "@/features/matches/components/details/MatchInstructionsSection";
 import MatchParticipantsSection from "@/features/matches/components/details/MatchParticipantsSection";
 import { useMatchDetails } from "@/features/matches/hooks/useMatchDetails";
+import { useCancelReservation } from "@/features/reservations/hooks/useCancelReservation";
 import { useCreateReservation } from "@/features/reservations/hooks/useCreateReservation";
 import { useMyMatchReservation } from "@/features/reservations/hooks/useMyMatchReservation";
 import { useAuth } from "@/providers/AuthProvider";
@@ -27,6 +28,7 @@ export default function MatchDetailsScreen({
   const matchQuery = useMatchDetails(matchId);
   const reservationQuery = useMyMatchReservation(matchId, user?.id);
   const createReservation = useCreateReservation();
+  const cancelReservation = useCancelReservation();
 
   const match = matchQuery.data;
   const reservation = reservationQuery.data;
@@ -62,6 +64,40 @@ export default function MatchDetailsScreen({
         t("reservations.errors.createFailed"),
       );
     }
+  };
+
+  const handleLeaveWaitlist = () => {
+    if (!reservation || reservation.status !== "waitlisted") return;
+
+    Alert.alert(
+      t("reservations.leaveWaitlistConfirmTitle"),
+      t("reservations.leaveWaitlistConfirmMessage"),
+      [
+        {
+          text: t("reservations.keepWaitlistPlace"),
+          style: "cancel",
+        },
+        {
+          text: t("reservations.confirmLeaveWaitlist"),
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await cancelReservation.mutateAsync(reservation.id);
+              await reservationQuery.refetch();
+              Alert.alert(
+                t("reservations.leaveWaitlistSuccessTitle"),
+                t("reservations.leaveWaitlistSuccessMessage"),
+              );
+            } catch {
+              Alert.alert(
+                t("reservations.leaveWaitlistErrorTitle"),
+                t("reservations.leaveWaitlistErrorMessage"),
+              );
+            }
+          },
+        },
+      ],
+    );
   };
 
   const handleViewTicket = () => {
@@ -101,7 +137,9 @@ export default function MatchDetailsScreen({
             reservationStatus={reservationStatus}
             onReserve={handleReserve}
             onViewTicket={handleViewTicket}
+            onLeaveWaitlist={handleLeaveWaitlist}
             loading={createReservation.isPending}
+            leaveLoading={cancelReservation.isPending}
           />
         ) : undefined
       }
