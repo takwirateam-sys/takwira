@@ -158,6 +158,7 @@ const fr = {
     waitlistPosition: "Position {{position}} sur {{total}}",
     waitlistPositionLoading: "Calcul de votre position dans la file...",
     waitlistPromotionHint: "Une place se libère ? Vous serez automatiquement confirmé.",
+    waitlistedMyMatch: "En attente",
     waitlistedStatus: "Vous êtes sur la liste d'attente",
     waitlistJoined:
       "Votre inscription sur la liste d'attente a été enregistrée.",
