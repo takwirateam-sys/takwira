@@ -159,6 +159,9 @@ const arTN = {
     waitlist: "انضم لقائمة الانتظار",
     waitlistFull: "قائمة الانتظار معبّية",
     waitlistedPlayers: "{{count}} لاعب يستنّاو",
+    waitlistPosition: "المرتبة {{position}} من {{total}}",
+    waitlistPositionLoading: "جاري حساب مرتبتك في قائمة الانتظار...",
+    waitlistPromotionHint: "كي تفضى بلاصة، حجزك يتأكد آلياً.",
     registrationClosed: "التسجيل مسكّر",
     availableTitle: "الماتشات المتوفرة",
 
