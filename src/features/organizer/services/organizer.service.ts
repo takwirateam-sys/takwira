@@ -1,5 +1,6 @@
 import { getGovernorateAndDelegationLabel } from "@/constants/tunisia-regions";
 import type { OrganizerMatch } from "@/features/organizer/types/organizer-match.types";
+import type { MatchFormat } from "@/features/matches/types/match.types";
 import i18n from "@/i18n";
 import { localizedField } from "@/i18n/localized-field";
 import { supabase } from "@/libs/supabase";
@@ -106,7 +107,7 @@ export async function getAssignedMatches(
         hour: "2-digit",
         minute: "2-digit",
       }),
-      format: match.format,
+      format: match.format as MatchFormat,
       players: playerCounts.get(match.id) ?? 0,
       capacity: match.capacity,
       status: match.status,
