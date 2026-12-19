@@ -155,6 +155,9 @@ const fr = {
     waitlist: "Rejoindre la liste d'attente",
     waitlistFull: "Liste d'attente complète",
     waitlistedPlayers: "{{count}} joueur(s) en attente",
+    waitlistPosition: "Position {{position}} sur {{total}}",
+    waitlistPositionLoading: "Calcul de votre position dans la file...",
+    waitlistPromotionHint: "Une place se libère ? Vous serez automatiquement confirmé.",
     waitlistedStatus: "Vous êtes sur la liste d'attente",
     waitlistJoined:
       "Votre inscription sur la liste d'attente a été enregistrée.",
