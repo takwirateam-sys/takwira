@@ -1,5 +1,7 @@
 export type MatchStatus = "available" | "full";
 
+export type MatchFormat = "5v5" | "6v6" | "7v7" | "8v8";
+
 export interface Match {
   id: string;
   title_fr: string;
@@ -12,7 +14,7 @@ export interface Match {
   dateLabel: string;
   time: string;
   duration: string;
-  format: string;
+  format: MatchFormat;
   price: number;
   players: number;
   capacity: number;
