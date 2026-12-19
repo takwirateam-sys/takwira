@@ -60,7 +60,7 @@ export default function MatchDetailsFooter({
           onPress={onLeaveWaitlist}
           className="min-h-12 items-center justify-center rounded-full border border-red-200 bg-red-50 px-4"
         >
-          <AppText variant="label-md" color={colors.status?.danger ?? "#C62828"}>
+          <AppText variant="label-md" color={"#C62828"}>
             {leaveLoading
               ? t("reservations.leavingWaitlist")
               : t("reservations.leaveWaitlist")}
