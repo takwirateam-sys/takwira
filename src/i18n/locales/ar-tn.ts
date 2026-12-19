@@ -162,6 +162,7 @@ const arTN = {
     waitlistPosition: "المرتبة {{position}} من {{total}}",
     waitlistPositionLoading: "جاري حساب مرتبتك في قائمة الانتظار...",
     waitlistPromotionHint: "كي تفضى بلاصة، حجزك يتأكد آلياً.",
+    waitlistedMyMatch: "في قائمة الانتظار",
     registrationClosed: "التسجيل مسكّر",
     availableTitle: "الماتشات المتوفرة",
 
