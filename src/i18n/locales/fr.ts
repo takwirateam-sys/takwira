@@ -113,6 +113,7 @@ const fr = {
     skillLevelRequired: "Choisis ton niveau de jeu.",
     screenTitle: "Profil",
     matchesPlayed: "Matchs joués",
+    goalsScored: "Buts marqués",
     reliability: {
       title: "Fiabilité du joueur",
       score: "Score de fiabilité",
