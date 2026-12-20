@@ -158,7 +158,7 @@ export async function saveMyProfile({
       { onConflict: "id" },
     )
     .select(
-      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin",
+      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin, preferred_language",
     )
     .single();
 
