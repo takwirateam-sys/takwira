@@ -56,7 +56,8 @@
             "ar-TN"
           ]
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
