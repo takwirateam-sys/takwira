@@ -1,4 +1,5 @@
 import { supabase } from "@/libs/supabase";
+import { unregisterCurrentPushToken } from "@/features/notifications/services/push-notifications.service";
 import { queryClient } from "@/libs/tanstackquery/queryClient";
 import type { Session, User } from "@supabase/supabase-js";
 import {
@@ -63,6 +64,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const signOut = useCallback(async () => {
+    try {
+      await unregisterCurrentPushToken();
+    } catch (error) {
+      console.warn("Could not unregister push token before sign out:", error);
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) throw error;
