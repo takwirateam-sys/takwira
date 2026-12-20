@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, SectionList, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, SectionList, View } from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
@@ -88,6 +88,7 @@ export default function NotificationsScreen() {
     notifications,
     unreadCount,
     isLoading,
+    isRefreshing,
     isError,
     refetch,
     markAsRead,
@@ -218,18 +219,40 @@ export default function NotificationsScreen() {
           ))}
         </View>
       ) : isError ? (
-        <View className="flex-1 items-center justify-center px-6">
-          <AppText color={colors.text.secondary} align="center">
-            {t("notifications.loadError")}
-          </AppText>
-          <Button onPress={() => void refetch()} size="sm">
-            {t("common.actions.retry")}
-          </Button>
-        </View>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingHorizontal: spacing.s6 }}
+          refreshControl={<RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary.DEFAULT}
+            colors={[colors.primary.DEFAULT]}
+/>}
+        >
+          <View className="items-center gap-3">
+            <AppText color={colors.text.secondary} align="center">
+              {t("notifications.loadError")}
+            </AppText>
+            <Button onPress={() => void refetch()} size="sm">
+              {t("common.actions.retry")}
+            </Button>
+          </View>
+        </ScrollView>
       ) : notifications.length === 0 ? (
-        <View
-          className="flex-1 items-center justify-center px-8"
-          style={{ alignSelf: "stretch" }}
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{
+            flexGrow: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: spacing.s8,
+          }}
+          refreshControl={<RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary.DEFAULT}
+            colors={[colors.primary.DEFAULT]}
+/>}
         >
           <View
             className="mb-5 h-16 w-16 items-center justify-center rounded-full"
@@ -263,7 +286,7 @@ export default function NotificationsScreen() {
           >
             {t("notifications.exploreMatches")}
           </Button>
-        </View>
+        </ScrollView>
       ) : (
         <SectionList
           sections={sections}
@@ -273,6 +296,12 @@ export default function NotificationsScreen() {
             paddingBottom: spacing.s10,
           }}
           stickySectionHeadersEnabled={false}
+          refreshControl={<RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary.DEFAULT}
+            colors={[colors.primary.DEFAULT]}
+/>}
           renderSectionHeader={({ section }) => (
             <AppText
               variant="label-sm"
