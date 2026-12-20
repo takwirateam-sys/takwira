@@ -18,6 +18,7 @@ export interface UserProfile {
   is_coach: boolean;
   is_organizer: boolean;
   total_goals: number;
+  preferred_language: "fr" | "ar-TN" | null;
 }
 
 interface SaveProfileInput {
@@ -50,6 +51,10 @@ const mapDataToUserProfile = (data: any): UserProfile => {
     is_coach: data.is_coach,
     is_organizer: data.is_organizer,
     total_goals: data.total_goals ?? 0,
+    preferred_language:
+      data.preferred_language === "ar-TN" || data.preferred_language === "fr"
+        ? data.preferred_language
+        : null,
   };
 };
 
@@ -61,7 +66,7 @@ export async function getMyProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin, total_goals",
+      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin, total_goals, preferred_language",
     )
     .eq("id", userId)
     .maybeSingle();
