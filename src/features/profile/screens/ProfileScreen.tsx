@@ -348,8 +348,8 @@ export default function ProfileScreen() {
                 value={pushEnabled ?? true}
                 onValueChange={(value) => void handlePushPreferenceChange(value)}
                 disabled={!user?.id || isPushPreferenceLoading || isPushPreferenceSaving || isPushPreferenceError}
-                trackColor={{ false: colors.border, true: colors.primary.light }}
-                thumbColor={pushEnabled ? colors.primary.DEFAULT : colors.background.surface}
+                trackColor={{ false: colors.border, true: colors.background.accent }}
+                thumbColor={pushEnabled ? colors.primary.dark : colors.background.surface}
                 accessibilityRole="switch"
                 accessibilityLabel={t("profile.pushNotifications")}
               />
