@@ -46,7 +46,7 @@ export default function HomeHeader({
           ) : null}
         </Pressable>
         <Pressable
-          onPress={() => router.push("/(tabs)/profile")
+          onPress={() => router.push("/(tabs)/profile")}
           accessibilityRole="button"
           accessibilityLabel={t("home.openProfile")}
           className="h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#E7EFEA]"
