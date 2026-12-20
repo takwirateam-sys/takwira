@@ -16,6 +16,7 @@ import { View } from "react-native";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { useProfile } from "@/features/profile/hooks/useProfile";
+import { getPushNotificationsEnabled } from "@/features/notifications/services/notification-preferences.service";
 import { registerForPushNotificationsAsync } from "@/features/notifications/services/push-notifications.service";
 import i18n, { i18nReady } from "@/i18n";
 import { useAuth } from "@/providers/AuthProvider";
@@ -93,9 +94,11 @@ export function AppInitializer({ children }: PropsWithChildren) {
       void Notifications.clearLastNotificationResponseAsync();
     };
 
-    void registerForPushNotificationsAsync().catch((error) => {
-      console.warn("Push notification registration failed:", error);
-    });
+    void getPushNotificationsEnabled(user.id)
+      .then((enabled) => enabled ? registerForPushNotificationsAsync() : null)
+      .catch((error) => {
+        console.warn("Push notification initialization failed:", error);
+      });
 
     const responseSubscription =
       Notifications.addNotificationResponseReceivedListener(openFromPush);
