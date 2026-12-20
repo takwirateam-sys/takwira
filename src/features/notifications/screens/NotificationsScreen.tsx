@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { Pressable, SectionList, View } from "react-native";
@@ -95,8 +96,10 @@ export default function NotificationsScreen() {
   return (
     <AppScreen
       backgroundColor={colors.background.DEFAULT}
+      headerBackgroundColor="#FFFFFF"
       edges={["bottom"]}
     >
+      <StatusBar style="dark" backgroundColor="#FFFFFF" translucent={false} />
       <View
         className="flex-row items-center border-b border-[#E8ECE9] bg-white px-3"
         style={{ height: 58 }}
@@ -278,6 +281,5 @@ export default function NotificationsScreen() {
         />
       )}
     </AppScreen>
-  );
   );
 }
