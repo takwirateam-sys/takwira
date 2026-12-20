@@ -22,13 +22,13 @@ function getProjectId() {
   );
 }
 
-async function getAuthorizedExpoToken() {
+async function getAuthorizedExpoToken(requestPermission = true) {
   if (!Device.isDevice || (Platform.OS !== "ios" && Platform.OS !== "android")) {
     return null;
   }
 
   let permission = await Notifications.getPermissionsAsync();
-  if (permission.status !== "granted" && permission.canAskAgain) {
+  if (permission.status !== "granted" && requestPermission && permission.canAskAgain) {
     permission = await Notifications.requestPermissionsAsync();
   }
   if (permission.status !== "granted") return null;
@@ -67,7 +67,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 }
 
 export async function unregisterCurrentPushToken(): Promise<void> {
-  const token = await getAuthorizedExpoToken();
+  const token = await getAuthorizedExpoToken(false);
   if (!token) return;
 
   const { error } = await supabase.rpc("unregister_device_push_token", {
