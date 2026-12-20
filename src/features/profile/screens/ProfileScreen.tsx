@@ -2,11 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Image, Pressable, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Linking, Pressable, Switch, View } from "react-native";
 
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { AppScreen, AppText, Button, Card } from "@/components/ui";
 import { usePlayedMatchesCount } from "@/features/profile/hooks/usePlayedMatchesCount";
+import { usePushNotificationPreference } from "@/features/notifications/hooks/usePushNotificationPreference";
+import { registerForPushNotificationsAsync } from "@/features/notifications/services/push-notifications.service";
 import { usePlayerReliability } from "@/features/profile/hooks/usePlayerReliability";
 import PlayerReliabilityCard from "@/features/profile/components/PlayerReliabilityCard";
 import { useProfile } from "@/features/profile/hooks/useProfile";
@@ -19,6 +21,44 @@ export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
 
   const { data: profile, isLoading, isError, refetch } = useProfile(user?.id);
+  const {
+    enabled: pushEnabled,
+    isLoading: isPushPreferenceLoading,
+    isError: isPushPreferenceError,
+    isPending: isPushPreferenceSaving,
+    setEnabled: savePushPreference,
+  } = usePushNotificationPreference(user?.id);
+
+  const handlePushPreferenceChange = async (enabled: boolean) => {
+    try {
+      if (enabled) {
+        const token = await registerForPushNotificationsAsync();
+        if (!token) {
+          Alert.alert(
+            t("profile.pushPermissionTitle"),
+            t("profile.pushPermissionMessage"),
+            [
+              { text: t("profile.cancel"), style: "cancel" },
+              {
+                text: t("profile.openSettings"),
+                onPress: () => void Linking.openSettings(),
+              },
+            ],
+          );
+          return;
+        }
+      }
+
+      // Keep device tokens registered when disabled; the server preference
+      // prevents both newly queued and not-yet-sent push messages.
+      await savePushPreference(enabled);
+    } catch (error) {
+      Alert.alert(
+        t("profile.pushPreferenceErrorTitle"),
+        error instanceof Error ? error.message : t("profile.pushPreferenceError"),
+      );
+    }
+  };
 
   const { data: playedMatchesCount = 0, isLoading: isPlayedMatchesLoading } =
     usePlayedMatchesCount(user?.id);
@@ -283,6 +323,36 @@ export default function ProfileScreen() {
               </View>
 
               <LanguageSwitcher className="flex-row gap-2" />
+            </View>
+
+            <View className="h-px bg-border" />
+
+            {/* Push notifications */}
+            <View
+              className={`min-h-16 items-center gap-3 ${isArabic ? "flex-row-reverse" : "flex-row"}`}
+            >
+              <View className={`flex-1 gap-1 ${isArabic ? "items-end" : "items-start"}`}>
+                <View className={`items-center gap-2 ${isArabic ? "flex-row-reverse" : "flex-row"}`}>
+                  <Ionicons
+                    name="notifications-outline"
+                    size={21}
+                    color={colors.text.secondary}
+                  />
+                  <AppText variant="label-lg">{t("profile.pushNotifications")}</AppText>
+                </View>
+                <AppText variant="body-sm" color={colors.text.secondary}>
+                  {t("profile.pushNotificationsDescription")}
+                </AppText>
+              </View>
+              <Switch
+                value={pushEnabled ?? true}
+                onValueChange={(value) => void handlePushPreferenceChange(value)}
+                disabled={!user?.id || isPushPreferenceLoading || isPushPreferenceSaving || isPushPreferenceError}
+                trackColor={{ false: colors.border, true: colors.primary.light }}
+                thumbColor={pushEnabled ? colors.primary.DEFAULT : colors.background.surface}
+                accessibilityRole="switch"
+                accessibilityLabel={t("profile.pushNotifications")}
+              />
             </View>
           </Card>
         </View>
