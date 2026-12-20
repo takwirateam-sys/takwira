@@ -174,7 +174,7 @@ const arTN = {
     pushPermissionMessage: "فعّل الإشعارات من إعدادات التليفون باش توصلك التنبيهات.",
     openSettings: "حلّ الإعدادات",
     pushPreferenceErrorTitle: "ما نجّمنّاش نبدّلوا الإعداد",
-    pushPreferenceError: "ما نجّمنّاش نبدّلوا تفضيلات الإشعارات. عاود حاول.
+    pushPreferenceError: "ما نجّمنّاش نبدّلوا تفضيلات الإشعارات. عاود حاول.",
     logout: "تسجيل الخروج",
     logoutConfirmTitle: "تسجيل الخروج",
     logoutConfirmMessage: "تحب تخرج من حسابك؟",
