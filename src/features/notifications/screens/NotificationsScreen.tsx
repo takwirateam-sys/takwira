@@ -125,8 +125,12 @@ export default function NotificationsScreen() {
     >
       <StatusBar style="dark" backgroundColor={colors.background.surface} />
       <View
-        className="flex-row items-center border-b px-3"
-        style={{ height: 58, backgroundColor: colors.background.surface, borderBottomColor: colors.border }}
+        className="relative flex-row items-center justify-between border-b px-3"
+        style={{
+          height: 58,
+          backgroundColor: colors.background.surface,
+          borderBottomColor: colors.border,
+        }}
       >
         <Pressable
           onPress={() => router.back()}
@@ -137,11 +141,16 @@ export default function NotificationsScreen() {
           <Ionicons name="arrow-back" size={23} color={colors.text.primary} />
         </Pressable>
 
-        <View className="flex-1 flex-row items-center gap-2">
+        <View
+          pointerEvents="none"
+          className="absolute inset-x-0 flex-row items-center justify-center gap-2"
+        >
           <AppText variant="headline-sm">{t("notifications.title")}</AppText>
           {unreadCount > 0 ? (
-            <View className="rounded-full px-2 py-1"
-              style={{ backgroundColor: colors.background.accent }}>
+            <View
+              className="rounded-full px-2 py-1"
+              style={{ backgroundColor: colors.background.accent }}
+            >
               <AppText variant="label-sm" color={colors.primary.DEFAULT}>
                 {t("notifications.unread", { count: unreadCount })}
               </AppText>
@@ -172,23 +181,36 @@ export default function NotificationsScreen() {
         <View className="flex-1 px-4 pt-5">
           {[0, 1, 2].map((group) => (
             <View key={group} className="mb-5 gap-3">
-              <View className="h-3 w-24 rounded"
-                style={{ backgroundColor: colors.background.subtle }} />
+              <View
+                className="h-3 w-24 rounded"
+                style={{ backgroundColor: colors.background.subtle }}
+              />
               {[0, 1, 2].slice(0, group === 0 ? 3 : 2).map((item) => (
                 <View
                   key={item}
                   className="h-24 flex-row items-center gap-3 rounded-xl border px-3"
-                  style={{ backgroundColor: colors.background.surface, borderColor: colors.border }}
+                  style={{
+                    backgroundColor: colors.background.surface,
+                    borderColor: colors.border,
+                  }}
                 >
-                  <View className="h-10 w-10 rounded-full"
-                    style={{ backgroundColor: colors.background.subtle }} />
+                  <View
+                    className="h-10 w-10 rounded-full"
+                    style={{ backgroundColor: colors.background.subtle }}
+                  />
                   <View className="flex-1 gap-2">
-                    <View className="h-3 w-2/5 rounded"
-                      style={{ backgroundColor: colors.background.subtle }} />
-                    <View className="h-3 w-full rounded"
-                      style={{ backgroundColor: colors.background.subtle }} />
-                    <View className="h-3 w-3/5 rounded"
-                      style={{ backgroundColor: colors.background.subtle }} />
+                    <View
+                      className="h-3 w-2/5 rounded"
+                      style={{ backgroundColor: colors.background.subtle }}
+                    />
+                    <View
+                      className="h-3 w-full rounded"
+                      style={{ backgroundColor: colors.background.subtle }}
+                    />
+                    <View
+                      className="h-3 w-3/5 rounded"
+                      style={{ backgroundColor: colors.background.subtle }}
+                    />
                   </View>
                 </View>
               ))}
@@ -209,9 +231,15 @@ export default function NotificationsScreen() {
           className="flex-1 items-center justify-center px-8"
           style={{ alignSelf: "stretch" }}
         >
-          <View className="mb-5 h-16 w-16 items-center justify-center rounded-full"
-            style={{ backgroundColor: colors.background.surface }}>
-            <Ionicons name="notifications-outline" size={30} color={colors.text.secondary} />
+          <View
+            className="mb-5 h-16 w-16 items-center justify-center rounded-full"
+            style={{ backgroundColor: colors.background.surface }}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={30}
+              color={colors.text.secondary}
+            />
           </View>
           <AppText variant="headline-sm" align="center">
             {t("notifications.emptyTitle")}
@@ -265,10 +293,10 @@ export default function NotificationsScreen() {
                 onPress={() => void openNotification(item)}
                 className="min-h-24 flex-row items-start gap-3 border-b px-3 py-3"
                 style={{
-                  backgroundColor: isUnread ? colors.background.accent : colors.background.surface,
+                  backgroundColor: isUnread
+                    ? colors.background.accent
+                    : colors.background.surface,
                   borderBottomColor: colors.border,
-                }}
-                style={{
                   borderTopLeftRadius: index === 0 ? 12 : 0,
                   borderTopRightRadius: index === 0 ? 12 : 0,
                   borderBottomLeftRadius:
@@ -278,8 +306,10 @@ export default function NotificationsScreen() {
                 }}
                 accessibilityRole="button"
               >
-                <View className="mt-1 h-9 w-9 items-center justify-center rounded-full"
-                  style={{ backgroundColor: colors.background.subtle }}>
+                <View
+                  className="mt-1 h-9 w-9 items-center justify-center rounded-full"
+                  style={{ backgroundColor: colors.background.subtle }}
+                >
                   <Ionicons
                     name={notificationIcons[item.type]}
                     size={19}
@@ -302,8 +332,10 @@ export default function NotificationsScreen() {
                   </AppText>
                 </View>
                 {isUnread ? (
-                  <View className="mt-2 h-2 w-2 rounded-full"
-                    style={{ backgroundColor: colors.secondary.DEFAULT }} />
+                  <View
+                    className="mt-2 h-2 w-2 rounded-full"
+                    style={{ backgroundColor: colors.secondary.DEFAULT }}
+                  />
                 ) : null}
               </Pressable>
             );
