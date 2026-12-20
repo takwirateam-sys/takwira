@@ -329,7 +329,7 @@ export default function NotificationsScreen() {
                 accessibilityRole="button"
               >
                 <View
-                  className="mt-1 h-9 w-9 items-center justify-center rounded-full"
+                  className="mt-1 h-12 w-12 items-center justify-center rounded-full"
                   style={{
                     backgroundColor: isUnread
                       ? colors.secondary.light
@@ -338,7 +338,7 @@ export default function NotificationsScreen() {
                 >
                   <Ionicons
                     name={notificationIcons[item.type]}
-                    size={19}
+                    size={22}
                     color={
                       item.type === "match_cancelled"
                         ? colors.status.error
