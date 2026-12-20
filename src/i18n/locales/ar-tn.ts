@@ -112,6 +112,7 @@ const arTN = {
     skillLevelRequired: "اختار مستوى اللعب متاعك.",
     screenTitle: "البروفايل",
     matchesPlayed: "الماتشات اللي لعبتهم",
+    goalsScored: "الأهداف المسجّلة",
     reliability: {
       title: "موثوقية اللاعب",
       score: "نسبة الموثوقية",
