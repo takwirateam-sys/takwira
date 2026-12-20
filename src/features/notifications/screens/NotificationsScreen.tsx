@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useMemo } from "react";
-import { Pressable, SectionList, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Pressable, SectionList, View } from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
@@ -25,30 +25,51 @@ function getSectionKey(dateValue: string): NotificationSectionKey {
   const date = new Date(dateValue);
   const now = new Date();
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const days = Math.floor((startToday.getTime() - startDate.getTime()) / 86400000);
+  const startDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+  const days = Math.floor(
+    (startToday.getTime() - startDate.getTime()) / 86400000,
+  );
   if (days <= 0) return "today";
   if (days === 1) return "yesterday";
   if (days < 7) return "thisWeek";
   return "older";
 }
 
-function formatRelativeDate(dateValue: string, t: (key: string, options?: any) => string) {
+function formatRelativeDate(
+  dateValue: string,
+  t: ReturnType<typeof useTranslation>["t"],
+) {
   const date = new Date(dateValue);
   const diff = Math.max(0, Date.now() - date.getTime());
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 60) return t("notifications.time.minutes", { count: Math.max(1, minutes) });
+  if (minutes < 60)
+    return t("notifications.time.minutes", { count: Math.max(1, minutes) });
   const hours = Math.floor(minutes / 60);
   if (hours < 24 && getSectionKey(dateValue) === "today") {
     return t("notifications.time.hours", { count: hours });
   }
-  const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  if (getSectionKey(dateValue) === "yesterday") return t("notifications.time.yesterdayAt", { time });
+  const time = date.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  if (getSectionKey(dateValue) === "yesterday")
+    return t("notifications.time.yesterdayAt", { time });
   if (getSectionKey(dateValue) === "today") return time;
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ", " + time;
+  return (
+    date.toLocaleDateString(undefined, { day: "numeric", month: "short" }) +
+    ", " +
+    time
+  );
 }
 
-const notificationIcons: Record<NotificationType, keyof typeof Ionicons.glyphMap> = {
+const notificationIcons: Record<
+  NotificationType,
+  keyof typeof Ionicons.glyphMap
+> = {
   waitlist_promoted: "arrow-up-circle-outline",
   match_cancelled: "calendar-clear-outline",
   match_postponed: "time-outline",
@@ -74,10 +95,13 @@ export default function NotificationsScreen() {
     isMarkingRead,
   } = useNotifications();
 
-  const sections = useMemo<Array<{ key: NotificationSectionKey; data: NotificationItem[] }>>(() => {
+  const sections = useMemo<
+    { key: NotificationSectionKey; data: NotificationItem[] }[]
+  >(() => {
     const grouped = new Map<NotificationSectionKey, NotificationItem[]>();
     for (const key of sectionOrder) grouped.set(key, []);
-    for (const item of notifications) grouped.get(getSectionKey(item.created_at))?.push(item);
+    for (const item of notifications)
+      grouped.get(getSectionKey(item.created_at))?.push(item);
     return sectionOrder
       .map((key) => ({ key, data: grouped.get(key) ?? [] }))
       .filter((section) => section.data.length > 0);
@@ -99,7 +123,7 @@ export default function NotificationsScreen() {
       headerBackgroundColor="#FFFFFF"
       edges={["bottom"]}
     >
-      <StatusBar style="dark" backgroundColor="#FFFFFF" translucent={false} />
+      <StatusBar style="dark" />
       <View
         className="flex-row items-center border-b border-[#E8ECE9] bg-white px-3"
         style={{ height: 58 }}
@@ -110,11 +134,7 @@ export default function NotificationsScreen() {
           accessibilityRole="button"
           accessibilityLabel={t("common.back")}
         >
-          <Ionicons
-            name="arrow-back"
-            size={23}
-            color={colors.text.primary}
-          />
+          <Ionicons name="arrow-back" size={23} color={colors.text.primary} />
         </Pressable>
 
         <View className="flex-1 flex-row items-center justify-center gap-2">
@@ -183,11 +203,7 @@ export default function NotificationsScreen() {
           style={{ alignSelf: "stretch" }}
         >
           <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-white">
-            <Ionicons
-              name="notifications-outline"
-              size={30}
-              color="#AAB3AE"
-            />
+            <Ionicons name="notifications-outline" size={30} color="#AAB3AE" />
           </View>
           <AppText variant="headline-sm" align="center">
             {t("notifications.emptyTitle")}
