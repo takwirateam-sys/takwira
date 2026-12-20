@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, Image, Pressable, View } from "react-native";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { AppScreen, AppText, Button, Card } from "@/components/ui";
 import { usePlayedMatchesCount } from "@/features/profile/hooks/usePlayedMatchesCount";
+import { usePlayerReliability } from "@/features/profile/hooks/usePlayerReliability";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { getAvatarUrl } from "@/features/profile/services/profileService";
 import { useAuth } from "@/providers/AuthProvider";
@@ -20,6 +21,8 @@ export default function ProfileScreen() {
 
   const { data: playedMatchesCount = 0, isLoading: isPlayedMatchesLoading } =
     usePlayedMatchesCount(user?.id);
+  const { data: reliability, isLoading: isReliabilityLoading } =
+    usePlayerReliability(user?.id);
 
   const isArabic = i18n.resolvedLanguage?.startsWith("ar");
 
@@ -189,6 +192,54 @@ export default function ProfileScreen() {
             </AppText>
           </Card>
         </View>
+
+
+        {/* Player reliability */}
+        <Card variant="elevated" padding="lg" className="gap-3">
+          <View className="flex-row items-center justify-between">
+            <AppText variant="headline-sm">
+              {t("profile.reliability.title")}
+            </AppText>
+            <Ionicons name="shield-checkmark-outline" size={23} color={colors.secondary.DEFAULT} />
+          </View>
+          {isReliabilityLoading || !reliability ? (
+            <ActivityIndicator color={colors.primary.DEFAULT} />
+          ) : (
+            <>
+              <View className="flex-row items-end gap-2">
+                <AppText variant="headline-lg" color={colors.primary.DEFAULT}>
+                  {reliability.reliabilityScore === null
+                    ? "—"
+                    : String(reliability.reliabilityScore) + "%"}
+                </AppText>
+                <AppText variant="body-sm" color={colors.text.secondary}>
+                  {reliability.reliabilityScore === null
+                    ? t("profile.reliability.starting")
+                    : t("profile.reliability.score")}
+                </AppText>
+              </View>
+              <AppText variant="body-sm" color={colors.text.secondary}>
+                {reliability.reliabilityScore === null
+                  ? t("profile.reliability.progress", { count: reliability.evaluatedMatches, threshold: 3 })
+                  : t("profile.reliability.evaluated", { count: reliability.evaluatedMatches })}
+              </AppText>
+              <View className="flex-row gap-3">
+                <View className="flex-1 rounded-xl bg-background p-3">
+                  <AppText variant="headline-sm" color={colors.primary.DEFAULT}>{reliability.presentCount}</AppText>
+                  <AppText variant="body-sm" color={colors.text.secondary}>{t("profile.reliability.present")}</AppText>
+                </View>
+                <View className="flex-1 rounded-xl bg-background p-3">
+                  <AppText variant="headline-sm" color={colors.primary.DEFAULT}>{reliability.absentCount}</AppText>
+                  <AppText variant="body-sm" color={colors.text.secondary}>{t("profile.reliability.absent")}</AppText>
+                </View>
+                <View className="flex-1 rounded-xl bg-background p-3">
+                  <AppText variant="headline-sm" color={colors.primary.DEFAULT}>{reliability.evaluatedMatches}</AppText>
+                  <AppText variant="body-sm" color={colors.text.secondary}>{t("profile.reliability.total")}</AppText>
+                </View>
+              </View>
+            </>
+          )}
+        </Card>
 
         {/* Account settings */}
         <View className="gap-3">
