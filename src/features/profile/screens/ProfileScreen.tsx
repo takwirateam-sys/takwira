@@ -21,8 +21,11 @@ export default function ProfileScreen() {
 
   const { data: playedMatchesCount = 0, isLoading: isPlayedMatchesLoading } =
     usePlayedMatchesCount(user?.id);
-  const { data: reliability, isLoading: isReliabilityLoading } =
-    usePlayerReliability(user?.id);
+  const {
+    data: reliability,
+    isLoading: isReliabilityLoading,
+    isError: isReliabilityError,
+  } = usePlayerReliability(user?.id);
 
   const isArabic = i18n.resolvedLanguage?.startsWith("ar");
 
@@ -202,8 +205,12 @@ export default function ProfileScreen() {
             </AppText>
             <Ionicons name="shield-checkmark-outline" size={23} color={colors.secondary.DEFAULT} />
           </View>
-          {isReliabilityLoading || !reliability ? (
+          {isReliabilityLoading ? (
             <ActivityIndicator color={colors.primary.DEFAULT} />
+          ) : isReliabilityError || !reliability ? (
+            <AppText variant="body-sm" color={colors.text.secondary}>
+              {t("common.errors.generic")}
+            </AppText>
           ) : (
             <>
               <View className="flex-row items-end gap-2">
