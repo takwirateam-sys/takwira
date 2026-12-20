@@ -167,6 +167,13 @@ const fr = {
     saveUnavailable:
       "L'enregistrement des modifications sera bientôt disponible.",
     language: "Langue",
+    pushNotifications: "Notifications push",
+    pushNotificationsDescription: "Recevoir les alertes TAKWIRA sur cet appareil.",
+    pushPermissionTitle: "Autorisation nécessaire",
+    pushPermissionMessage: "Autorise les notifications dans les réglages de ton téléphone pour recevoir les alertes.",
+    openSettings: "Ouvrir les réglages",
+    pushPreferenceErrorTitle: "Mise à jour impossible",
+    pushPreferenceError: "Impossible de modifier tes préférences de notification. Réessaie.
     logout: "Déconnexion",
     logoutConfirmTitle: "Déconnexion",
     logoutConfirmMessage: "Voulez-vous vraiment vous déconnecter ?",
