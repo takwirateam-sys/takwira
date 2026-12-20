@@ -27,4 +27,5 @@ export interface Match {
   reservationStatus?: "confirmed" | "waitlisted";
   waitlistPosition?: number;
   waitlistTotal?: number;
+  googleMapsUrl?: string | null;
 }
