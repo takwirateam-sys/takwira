@@ -93,39 +93,67 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <AppScreen backgroundColor={colors.background.DEFAULT}>
-      <View className="flex-row items-center justify-between border-b border-[#E8ECE9] bg-white px-4 py-3">
-        <Pressable onPress={() => router.back()} className="h-10 w-10 items-center justify-center" accessibilityRole="button" accessibilityLabel={t("common.back")}>
-          <Ionicons name="arrow-back" size={23} color={colors.text.primary} />
+    <AppScreen
+      backgroundColor={colors.background.DEFAULT}
+      edges={["bottom"]}
+    >
+      <View
+        className="flex-row items-center border-b border-[#E8ECE9] bg-white px-3"
+        style={{ height: 58 }}
+      >
+        <Pressable
+          onPress={() => router.back()}
+          className="h-10 w-10 items-center justify-center"
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
+          <Ionicons
+            name="arrow-back"
+            size={23}
+            color={colors.text.primary}
+          />
         </Pressable>
+
         <View className="flex-1 flex-row items-center justify-center gap-2">
           <AppText variant="headline-sm">{t("notifications.title")}</AppText>
           {unreadCount > 0 ? (
             <View className="rounded-full bg-[#DDF7E9] px-2 py-1">
-              <AppText variant="label-sm" color={colors.primary.DEFAULT}>{t("notifications.unread", { count: unreadCount })}</AppText>
+              <AppText variant="label-sm" color={colors.primary.DEFAULT}>
+                {t("notifications.unread", { count: unreadCount })}
+              </AppText>
             </View>
           ) : null}
         </View>
+
         <Pressable
           disabled={unreadCount === 0 || isMarkingRead}
           onPress={() => void markAllAsRead()}
-          className="min-w-16 items-end justify-center px-1"
+          className="min-h-10 w-[104px] items-end justify-center px-1"
           accessibilityRole="button"
-          accessibilityState={{ disabled: unreadCount === 0 || isMarkingRead }}
+          accessibilityState={{
+            disabled: unreadCount === 0 || isMarkingRead,
+          }}
         >
-          <AppText variant="label-sm" color={unreadCount === 0 ? "#A7AFAB" : colors.primary.DEFAULT} align="right">
+          <AppText
+            variant="label-sm"
+            color={unreadCount === 0 ? "#A7AFAB" : colors.primary.DEFAULT}
+            align="right"
+          >
             {t("notifications.markAllRead")}
           </AppText>
         </Pressable>
       </View>
 
       {isLoading ? (
-        <View className="px-4 pt-5">
+        <View className="flex-1 px-4 pt-5">
           {[0, 1, 2].map((group) => (
             <View key={group} className="mb-5 gap-3">
               <View className="h-3 w-24 rounded bg-[#E5E9E6]" />
               {[0, 1, 2].slice(0, group === 0 ? 3 : 2).map((item) => (
-                <View key={item} className="h-24 flex-row items-center gap-3 rounded-xl border border-[#E8ECE9] bg-white px-3">
+                <View
+                  key={item}
+                  className="h-24 flex-row items-center gap-3 rounded-xl border border-[#E8ECE9] bg-white px-3"
+                >
                   <View className="h-10 w-10 rounded-full bg-[#ECEFEC]" />
                   <View className="flex-1 gap-2">
                     <View className="h-3 w-2/5 rounded bg-[#E5E9E6]" />
@@ -139,19 +167,45 @@ export default function NotificationsScreen() {
         </View>
       ) : isError ? (
         <View className="flex-1 items-center justify-center px-6">
-          <AppText color={colors.text.secondary} align="center">{t("notifications.loadError")}</AppText>
-          <Button onPress={() => void refetch()} size="sm">{t("common.actions.retry")}</Button>
+          <AppText color={colors.text.secondary} align="center">
+            {t("notifications.loadError")}
+          </AppText>
+          <Button onPress={() => void refetch()} size="sm">
+            {t("common.actions.retry")}
+          </Button>
         </View>
       ) : notifications.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-8">
+        <View
+          className="flex-1 items-center justify-center px-8"
+          style={{ alignSelf: "stretch" }}
+        >
           <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-white">
-            <Ionicons name="notifications-outline" size={30} color="#AAB3AE" />
+            <Ionicons
+              name="notifications-outline"
+              size={30}
+              color="#AAB3AE"
+            />
           </View>
-          <AppText variant="headline-sm" align="center">{t("notifications.emptyTitle")}</AppText>
-          <AppText variant="body-md" color={colors.text.secondary} align="center" style={{ marginTop: spacing.s3 }}>
+          <AppText variant="headline-sm" align="center">
+            {t("notifications.emptyTitle")}
+          </AppText>
+          <AppText
+            variant="body-md"
+            color={colors.text.secondary}
+            align="center"
+            style={{
+              marginTop: spacing.s3,
+              maxWidth: 300,
+              alignSelf: "center",
+            }}
+          >
             {t("notifications.emptyDescription")}
           </AppText>
-          <Button variant="outlined" onPress={() => router.push("/(tabs)/matches")} style={{ marginTop: spacing.s6 }}>
+          <Button
+            variant="outlined"
+            onPress={() => router.push("/(tabs)/matches")}
+            style={{ marginTop: spacing.s6, alignSelf: "center" }}
+          >
             {t("notifications.exploreMatches")}
           </Button>
         </View>
@@ -159,10 +213,21 @@ export default function NotificationsScreen() {
         <SectionList
           sections={sections}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: spacing.s4, paddingBottom: spacing.s10 }}
+          contentContainerStyle={{
+            paddingHorizontal: spacing.s4,
+            paddingBottom: spacing.s10,
+          }}
           stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => (
-            <AppText variant="label-sm" color={colors.text.secondary} style={{ marginTop: spacing.s5, marginBottom: spacing.s2, textTransform: "uppercase" }}>
+            <AppText
+              variant="label-sm"
+              color={colors.text.secondary}
+              style={{
+                marginTop: spacing.s5,
+                marginBottom: spacing.s2,
+                textTransform: "uppercase",
+              }}
+            >
               {t(`notifications.sections.${section.key}`)}
             </AppText>
           )}
@@ -175,25 +240,44 @@ export default function NotificationsScreen() {
                 style={{
                   borderTopLeftRadius: index === 0 ? 12 : 0,
                   borderTopRightRadius: index === 0 ? 12 : 0,
-                  borderBottomLeftRadius: index === section.data.length - 1 ? 12 : 0,
-                  borderBottomRightRadius: index === section.data.length - 1 ? 12 : 0,
+                  borderBottomLeftRadius:
+                    index === section.data.length - 1 ? 12 : 0,
+                  borderBottomRightRadius:
+                    index === section.data.length - 1 ? 12 : 0,
                 }}
                 accessibilityRole="button"
               >
                 <View className="mt-1 h-9 w-9 items-center justify-center rounded-full bg-[#F0F3F0]">
-                  <Ionicons name={notificationIcons[item.type]} size={19} color={item.type === "match_cancelled" ? "#C83C3C" : colors.primary.DEFAULT} />
+                  <Ionicons
+                    name={notificationIcons[item.type]}
+                    size={19}
+                    color={
+                      item.type === "match_cancelled"
+                        ? "#C83C3C"
+                        : colors.primary.DEFAULT
+                    }
+                  />
                 </View>
                 <View className="flex-1 gap-1">
-                  <AppText variant="label-md" color={colors.text.primary}>{item.title}</AppText>
-                  <AppText variant="body-sm" color="#4F5B55">{item.body}</AppText>
-                  <AppText variant="body-sm" color={colors.text.secondary}>{formatRelativeDate(item.created_at, t)}</AppText>
+                  <AppText variant="label-md" color={colors.text.primary}>
+                    {item.title}
+                  </AppText>
+                  <AppText variant="body-sm" color="#4F5B55">
+                    {item.body}
+                  </AppText>
+                  <AppText variant="body-sm" color={colors.text.secondary}>
+                    {formatRelativeDate(item.created_at, t)}
+                  </AppText>
                 </View>
-                {isUnread ? <View className="mt-2 h-2 w-2 rounded-full bg-[#19A66A]" /> : null}
+                {isUnread ? (
+                  <View className="mt-2 h-2 w-2 rounded-full bg-[#19A66A]" />
+                ) : null}
               </Pressable>
             );
           }}
         />
       )}
     </AppScreen>
+  );
   );
 }
