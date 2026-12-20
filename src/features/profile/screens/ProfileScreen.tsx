@@ -157,26 +157,46 @@ export default function ProfileScreen() {
         </Card>
 
         {/* Statistics */}
-        <View className="flex-row gap-3">
-          <Card variant="elevated" padding="md" className="flex-1 gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-background">
-              <Ionicons
-                name="football-outline"
-                size={23}
-                color={colors.secondary.DEFAULT}
-              />
-            </View>
+        <View className="gap-3">
+          <View className="flex-row gap-3">
+            <Card variant="elevated" padding="md" className="flex-1 gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-background">
+                <Ionicons
+                  name="football-outline"
+                  size={23}
+                  color={colors.secondary.DEFAULT}
+                />
+              </View>
 
-            <AppText variant="headline-lg" color={colors.primary.DEFAULT}>
-              {isPlayedMatchesLoading ? "..." : playedMatchesCount}
-            </AppText>
+              <AppText variant="headline-lg" color={colors.primary.DEFAULT}>
+                {isPlayedMatchesLoading ? "..." : playedMatchesCount}
+              </AppText>
 
-            <AppText variant="body-sm" color={colors.text.secondary}>
-              {t("profile.matchesPlayed")}
-            </AppText>
-          </Card>
+              <AppText variant="body-sm" color={colors.text.secondary}>
+                {t("profile.matchesPlayed")}
+              </AppText>
+            </Card>
 
-          <Card variant="elevated" padding="md" className="flex-1 gap-3">
+            <Card variant="elevated" padding="md" className="flex-1 gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-background">
+                <Ionicons
+                  name="football"
+                  size={23}
+                  color={colors.secondary.DEFAULT}
+                />
+              </View>
+
+              <AppText variant="headline-lg" color={colors.primary.DEFAULT}>
+                {profile?.total_goals ?? 0}
+              </AppText>
+
+              <AppText variant="body-sm" color={colors.text.secondary}>
+                {t("profile.goalsScored")}
+              </AppText>
+            </Card>
+          </View>
+
+          <Card variant="elevated" padding="md" className="flex-row items-center gap-3">
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-background">
               <Ionicons
                 name="shield-outline"
@@ -184,16 +204,16 @@ export default function ProfileScreen() {
                 color={colors.secondary.DEFAULT}
               />
             </View>
-
-            <AppText variant="headline-sm" color={colors.primary.DEFAULT}>
-              {profile?.position
-                ? t(`profile.positions.${profile.position}`)
-                : "—"}
-            </AppText>
-
-            <AppText variant="body-sm" color={colors.text.secondary}>
-              {t("profile.preferredPosition")}
-            </AppText>
+            <View className="flex-1 gap-1">
+              <AppText variant="label-lg" color={colors.primary.DEFAULT}>
+                {profile?.position
+                  ? t(`profile.positions.${profile.position}`)
+                  : "—"}
+              </AppText>
+              <AppText variant="body-sm" color={colors.text.secondary}>
+                {t("profile.preferredPosition")}
+              </AppText>
+            </View>
           </Card>
         </View>
 
