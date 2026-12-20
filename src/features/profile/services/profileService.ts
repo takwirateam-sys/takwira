@@ -17,6 +17,7 @@ export interface UserProfile {
   is_player: boolean;
   is_coach: boolean;
   is_organizer: boolean;
+  total_goals: number;
 }
 
 interface SaveProfileInput {
@@ -48,6 +49,7 @@ const mapDataToUserProfile = (data: any): UserProfile => {
     is_player: data.is_player,
     is_coach: data.is_coach,
     is_organizer: data.is_organizer,
+    total_goals: data.total_goals ?? 0,
   };
 };
 
@@ -59,7 +61,7 @@ export async function getMyProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin",
+      "id, full_name, avatar_path, position, skill_level, is_player, is_coach, is_organizer, is_admin, total_goals",
     )
     .eq("id", userId)
     .maybeSingle();
