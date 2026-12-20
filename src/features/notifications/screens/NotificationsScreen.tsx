@@ -74,13 +74,13 @@ export default function NotificationsScreen() {
     isMarkingRead,
   } = useNotifications();
 
-  const sections = useMemo<NotificationSection[]>(() => {
+  const sections = useMemo<Array<{ key: NotificationSectionKey; data: NotificationItem[] }>>(() => {
     const grouped = new Map<NotificationSectionKey, NotificationItem[]>();
     for (const key of sectionOrder) grouped.set(key, []);
     for (const item of notifications) grouped.get(getSectionKey(item.created_at))?.push(item);
     return sectionOrder
-      .map((key) => ({ key, items: grouped.get(key) ?? [] }))
-      .filter((section) => section.items.length > 0);
+      .map((key) => ({ key, data: grouped.get(key) ?? [] }))
+      .filter((section) => section.data.length > 0);
   }, [notifications]);
 
   const openNotification = async (item: NotificationItem) => {
@@ -176,7 +176,7 @@ export default function NotificationsScreen() {
                 style={{
                   borderTopLeftRadius: index === 0 ? 12 : 0,
                   borderTopRightRadius: index === 0 ? 12 : 0,
-                  borderBottomLeftRadius: index === section.items.length - 1 ? 12 : 0,
+                  borderBottomLeftRadius: index === section.data.length - 1 ? 12 : 0,
                   borderBottomRightRadius: index === section.items.length - 1 ? 12 : 0,
                 }}
                 accessibilityRole="button"
