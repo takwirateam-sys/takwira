@@ -14,12 +14,14 @@ interface MatchDetailsHeroProps {
 export default function MatchDetailsHero({ match }: MatchDetailsHeroProps) {
   const { t } = useTranslation();
 
-  const openMap = () => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      match.address,
-    )}`;
-
-    Linking.openURL(url);
+  const openMap = async () => {
+    const url = match.googleMapsUrl?.trim() ||
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(match.address)}`;
+    try {
+      await Linking.openURL(url);
+    } catch (error) {
+      console.warn("Could not open the stadium map link:", error);
+    }
   };
 
   return (
@@ -48,7 +50,7 @@ export default function MatchDetailsHero({ match }: MatchDetailsHeroProps) {
             </AppText>
           </AppRow>
 
-          {match.address ? <Pressable
+          {match.googleMapsUrl || match.address ? <Pressable
             onPress={openMap}
             className="flex-row items-center gap-1"
             accessibilityRole="link"
