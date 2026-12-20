@@ -49,6 +49,7 @@ export function useNotifications() {
     notifications: listQuery.data ?? [],
     unreadCount: unreadQuery.data ?? 0,
     isLoading: listQuery.isLoading || unreadQuery.isLoading,
+    isRefreshing: listQuery.isRefetching || unreadQuery.isRefetching,
     isError: listQuery.isError || unreadQuery.isError,
     refetch: async () => {
       await Promise.all([listQuery.refetch(), unreadQuery.refetch()]);
