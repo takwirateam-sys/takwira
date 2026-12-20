@@ -17,7 +17,7 @@ import { View } from "react-native";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { registerForPushNotificationsAsync } from "@/features/notifications/services/push-notifications.service";
-import { i18nReady } from "@/i18n";
+import i18n, { i18nReady } from "@/i18n";
 import { useAuth } from "@/providers/AuthProvider";
 
 export function AppInitializer({ children }: PropsWithChildren) {
@@ -25,6 +25,7 @@ export function AppInitializer({ children }: PropsWithChildren) {
   const router = useRouter();
 
   const [languageReady, setLanguageReady] = useState(false);
+  const [profileLanguageReady, setProfileLanguageReady] = useState(false);
   const [initializationComplete, setInitializationComplete] = useState(false);
 
   const [fontsLoaded, fontError] = useFonts({
@@ -50,7 +51,33 @@ export function AppInitializer({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const { isLoading: profileLoading } = useProfile(user?.id);
+  const { data: profile, isLoading: profileLoading } = useProfile(user?.id);
+
+  useEffect(() => {
+    if (!languageReady || authLoading || (user && profileLoading)) return;
+
+    let mounted = true;
+
+    const synchronizeLanguage = async () => {
+      // Supabase is the source of truth for signed-in users. If no profile
+      // preference exists (or the profile is unavailable), keep the local fallback.
+      const preferredLanguage = profile?.preferred_language;
+      if (user && (preferredLanguage === "fr" || preferredLanguage === "ar-TN")) {
+        await i18n.changeLanguage(preferredLanguage);
+      }
+
+      if (mounted) setProfileLanguageReady(true);
+    };
+
+    void synchronizeLanguage().catch((error) => {
+      console.warn("Could not restore the profile language:", error);
+      if (mounted) setProfileLanguageReady(true);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [languageReady, authLoading, user?.id, profileLoading, profile?.preferred_language]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -86,6 +113,7 @@ export function AppInitializer({ children }: PropsWithChildren) {
   const initialReady =
     (fontsLoaded || !!fontError) &&
     languageReady &&
+    profileLanguageReady &&
     !authLoading &&
     (!user || !profileLoading);
 
