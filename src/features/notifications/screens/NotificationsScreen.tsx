@@ -8,7 +8,6 @@ import { AppRow, AppScreen, AppText, Button } from "@/components/ui";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import type {
   NotificationItem,
-  NotificationSection,
   NotificationSectionKey,
   NotificationType,
 } from "@/features/notifications/types/notification.types";
