@@ -9,16 +9,20 @@ import {
     PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { useFonts } from "expo-font";
+import * as Notifications from "expo-notifications";
+import { useRouter } from "expo-router";
 import { useEffect, useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { useProfile } from "@/features/profile/hooks/useProfile";
+import { registerForPushNotificationsAsync } from "@/features/notifications/services/push-notifications.service";
 import { i18nReady } from "@/i18n";
 import { useAuth } from "@/providers/AuthProvider";
 
 export function AppInitializer({ children }: PropsWithChildren) {
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
 
   const [languageReady, setLanguageReady] = useState(false);
   const [initializationComplete, setInitializationComplete] = useState(false);
@@ -47,6 +51,36 @@ export function AppInitializer({ children }: PropsWithChildren) {
   }, []);
 
   const { isLoading: profileLoading } = useProfile(user?.id);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let mounted = true;
+    const openFromPush = (response: Notifications.NotificationResponse) => {
+      const data = response.notification.request.content.data as { match_id?: unknown };
+      if (typeof data.match_id === "string") {
+        router.push({ pathname: "/matches/[id]", params: { id: data.match_id } });
+      } else {
+        router.push("/notifications");
+      }
+    };
+
+    void registerForPushNotificationsAsync().catch((error) => {
+      console.warn("Push notification registration failed:", error);
+    });
+
+    const responseSubscription =
+      Notifications.addNotificationResponseReceivedListener(openFromPush);
+
+    void Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (mounted && response) openFromPush(response);
+    });
+
+    return () => {
+      mounted = false;
+      responseSubscription.remove();
+    };
+  }, [user?.id, router]);
 
   const initialReady =
     (fontsLoaded || !!fontError) &&
