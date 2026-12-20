@@ -40,7 +40,8 @@ function ScoreRing({ score }: { score: number }) {
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - progress / 100)}
           rotation="-90"
-          origin={size / 2}
+          originX={size / 2}
+          originY={size / 2}
         />
       </Svg>
       <AppText variant="headline-lg" color={FOREST}>{Math.round(score)}%</AppText>
