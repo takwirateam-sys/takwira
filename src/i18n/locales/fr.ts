@@ -56,6 +56,7 @@ const fr = {
     title: "Prêt pour ton prochain match ?",
     subtitle: "Trouve des joueurs et joue près de chez toi.",
     openProfile: "Ouvrir mon profil",
+
     upcomingMatch: "PROCHAIN MATCH",
     noUpcomingMatch: "Pas encore de match prévu",
     findMatchDescription:
@@ -76,6 +77,30 @@ const fr = {
     playerGreeting: "Bonjour, {{name}} 👋",
     defaultGreeting: "Bonjour 👋",
     live: "En direct",
+  },
+  notifications: {
+    title: "Notifications",
+    open: "Ouvrir les notifications",
+    unread_one: "{{count}} non lue",
+    unread_other: "{{count}} non lues",
+    markAllRead: "Tout marquer comme lu",
+    emptyTitle: "Aucune notification pour le moment",
+    emptyDescription: "Tes rappels de matchs, confirmations de liste d'attente et mises à jour de fiabilité apparaîtront ici.",
+    exploreMatches: "Explorer les matchs",
+    loadError: "Impossible de charger les notifications.",
+    sections: {
+      today: "Aujourd'hui",
+      yesterday: "Hier",
+      thisWeek: "Cette semaine",
+      older: "Plus anciennes",
+    },
+    time: {
+      minutes_one: "Il y a {{count}} min",
+      minutes_other: "Il y a {{count}} min",
+      hours_one: "Il y a {{count}} h",
+      hours_other: "Il y a {{count}} h",
+      yesterdayAt: "Hier, {{time}}",
+    },
   },
   profile: {
     changePhoto: "Changer la photo",
