@@ -1,6 +1,7 @@
 import { AppRow, AppText } from "@/components/ui";
 import { spacing } from "@/theme";
 import { useTranslation } from "react-i18next";
+import { supabase } from "@/libs/supabase";
 import { Pressable } from "react-native";
 
 interface LanguageSwitcherProps {
@@ -15,6 +16,17 @@ export default function LanguageSwitcher({
   const currentLanguage = i18n.resolvedLanguage || i18n.language;
   const isFrench = currentLanguage === "fr";
 
+  const changeLanguage = async (language: "fr" | "ar-TN") => {
+    await i18n.changeLanguage(language);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ preferred_language: language })
+      .eq("id", user.id);
+    if (error) console.warn("Impossible de synchroniser la langue du profil:", error.message);
+  };
+
   return (
     <AppRow
       justify="flex-end"
@@ -22,7 +34,7 @@ export default function LanguageSwitcher({
       className={className}
     >
       <Pressable
-        onPress={() => i18n.changeLanguage("fr")}
+        onPress={() => void changeLanguage("fr")}
         accessibilityRole="button"
         accessibilityState={{ selected: isFrench }}
         className={`rounded-full border px-4 py-2 ${
@@ -35,7 +47,7 @@ export default function LanguageSwitcher({
       </Pressable>
 
       <Pressable
-        onPress={() => i18n.changeLanguage("ar-TN")}
+        onPress={() => void changeLanguage("ar-TN")}
         accessibilityRole="button"
         accessibilityState={{ selected: !isFrench }}
         className={`rounded-full border px-4 py-2 ${
