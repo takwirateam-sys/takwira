@@ -63,6 +63,7 @@ export function AppInitializer({ children }: PropsWithChildren) {
       } else {
         router.push("/notifications");
       }
+      void Notifications.clearLastNotificationResponseAsync();
     };
 
     void registerForPushNotificationsAsync().catch((error) => {
