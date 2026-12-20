@@ -126,26 +126,23 @@ export default function NotificationsScreen() {
     >
       <StatusBar style="dark" backgroundColor={colors.background.surface} />
       <View
-        className="relative flex-row items-center justify-between border-b px-3"
+        className="flex-row items-center border-b px-3"
         style={{
-          height: 58,
+          minHeight: 58,
           backgroundColor: colors.background.surface,
           borderBottomColor: colors.border,
         }}
       >
         <Pressable
           onPress={() => router.back()}
-          className="h-10 w-10 items-center justify-center"
+          className="mr-2 h-10 w-8 items-center justify-center"
           accessibilityRole="button"
           accessibilityLabel={t("common.back")}
         >
           <Ionicons name="arrow-back" size={23} color={colors.text.primary} />
         </Pressable>
 
-        <View
-          pointerEvents="none"
-          className="absolute inset-x-0 flex-row items-center justify-center gap-2"
-        >
+        <View className="flex-1 flex-row items-center gap-2">
           <AppText variant="headline-sm">{t("notifications.title")}</AppText>
           {unreadCount > 0 ? (
             <View
@@ -162,7 +159,7 @@ export default function NotificationsScreen() {
         <Pressable
           disabled={unreadCount === 0 || isMarkingRead}
           onPress={() => void markAllAsRead()}
-          className="min-h-10 w-[104px] items-end justify-center px-1"
+          className="min-h-10 max-w-[112px] items-end justify-center pl-2"
           accessibilityRole="button"
           accessibilityState={{
             disabled: unreadCount === 0 || isMarkingRead,
@@ -292,7 +289,6 @@ export default function NotificationsScreen() {
           sections={sections}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{
-            paddingHorizontal: spacing.s4,
             paddingBottom: spacing.s10,
           }}
           stickySectionHeadersEnabled={false}
@@ -309,6 +305,9 @@ export default function NotificationsScreen() {
               style={{
                 marginTop: spacing.s5,
                 marginBottom: spacing.s2,
+                paddingHorizontal: spacing.s4,
+                paddingVertical: spacing.s2,
+                backgroundColor: colors.background.subtle,
                 textTransform: "uppercase",
               }}
             >
@@ -320,24 +319,22 @@ export default function NotificationsScreen() {
             return (
               <Pressable
                 onPress={() => void openNotification(item)}
-                className="min-h-24 flex-row items-start gap-3 border-b px-3 py-3"
+                className="min-h-24 flex-row items-start gap-3 border-b px-4 py-4"
                 style={{
                   backgroundColor: isUnread
                     ? colors.background.accent
                     : colors.background.surface,
                   borderBottomColor: colors.border,
-                  borderTopLeftRadius: index === 0 ? 12 : 0,
-                  borderTopRightRadius: index === 0 ? 12 : 0,
-                  borderBottomLeftRadius:
-                    index === section.data.length - 1 ? 12 : 0,
-                  borderBottomRightRadius:
-                    index === section.data.length - 1 ? 12 : 0,
                 }}
                 accessibilityRole="button"
               >
                 <View
                   className="mt-1 h-9 w-9 items-center justify-center rounded-full"
-                  style={{ backgroundColor: colors.background.subtle }}
+                  style={{
+                    backgroundColor: isUnread
+                      ? colors.secondary.light
+                      : colors.background.subtle,
+                  }}
                 >
                   <Ionicons
                     name={notificationIcons[item.type]}
