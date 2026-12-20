@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, Pressable, SectionList, View } from "react-native";
+import { Pressable, SectionList, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { AppRow, AppScreen, AppText, Button } from "@/components/ui";
+import { AppScreen, AppText, Button } from "@/components/ui";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import type {
   NotificationItem,
@@ -176,7 +176,7 @@ export default function NotificationsScreen() {
                   borderTopLeftRadius: index === 0 ? 12 : 0,
                   borderTopRightRadius: index === 0 ? 12 : 0,
                   borderBottomLeftRadius: index === section.data.length - 1 ? 12 : 0,
-                  borderBottomRightRadius: index === section.items.length - 1 ? 12 : 0,
+                  borderBottomRightRadius: index === section.data.length - 1 ? 12 : 0,
                 }}
                 accessibilityRole="button"
               >
