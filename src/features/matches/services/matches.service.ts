@@ -16,6 +16,7 @@ const MATCH_SELECT = `
   waitlist_capacity,
   price_millimes,
   status,
+  google_maps_url,
   pitches!matches_pitch_id_fkey (
     name_fr,
     name_ar,
@@ -126,6 +127,7 @@ function mapMatch(
 
   return {
     id: data.id,
+    googleMapsUrl: data.google_maps_url ?? null,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
     venue:
@@ -361,6 +363,7 @@ export async function getMatchDetails(
       price_millimes,
       status,
       payment_method,
+      google_maps_url,
       pitches!matches_pitch_id_fkey (
         name_fr,
         name_ar,
@@ -441,6 +444,7 @@ export async function getMatchDetails(
 
   return {
     id: data.id,
+    googleMapsUrl: data.google_maps_url ?? null,
     title: data.title_fr,
     title_fr: data.title_fr,
     title_ar: data.title_ar ?? "",
