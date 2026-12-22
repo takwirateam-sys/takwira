@@ -25,6 +25,13 @@ In the output, you'll find options to open the app in a
 
 This project uses [file-based routing](https://docs.expo.dev/router/introduction). Routes live in **src/app**; onboarding screens and their components live in **src/features/onboarding**.
 
+### App branding
+
+The app icon, adaptive Android icon, notification icon, and white launch screen are configured in `app.json` using images in `assets/images`. Android notification icons are monochrome; iOS uses the app icon.
+The animated loading overlay uses the same splash image while the app initializes.
+
+These are native build settings. After changing them, regenerate the native projects with `npx expo prebuild` and rebuild the app. Check the launch screen in a preview or production build: Expo Go and development builds do not fully reproduce it.
+
 For numeric React Native spacing, import `spacing` from `@/theme` (for example, `spacing.s8`). The names describe an ordered scale, not fixed values. NativeWind spacing classes can still be used.
 
 ### Other setup steps

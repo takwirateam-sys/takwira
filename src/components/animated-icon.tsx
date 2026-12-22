@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import * as SplashScreen from "expo-splash-screen";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { Platform, StyleSheet, View } from "react-native";
 import Animated, { Easing, Keyframe } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
@@ -14,8 +14,18 @@ interface AnimatedSplashOverlayProps {
 export function AnimatedSplashOverlay({ ready }: AnimatedSplashOverlayProps) {
   const [nativeHidden, setNativeHidden] = useState(false);
   const [visible, setVisible] = useState(true);
+  const hidingNativeSplash = useRef(false);
 
   if (!visible) return null;
+
+  const hideNativeSplash = () => {
+    if (hidingNativeSplash.current) return;
+    hidingNativeSplash.current = true;
+
+    SplashScreen.hideAsync()
+      .catch((error) => console.warn("Could not hide the native splash screen:", error))
+      .finally(() => setNativeHidden(true));
+  };
 
   const splashKeyframe = new Keyframe({
     0: {
@@ -39,7 +49,13 @@ export function AnimatedSplashOverlay({ ready }: AnimatedSplashOverlayProps) {
   const image = (
     <Image
       style={styles.image}
-      source={require("@/assets/images/expo-logo.png")}
+      source={require("@/assets/images/takwira-splash.png")}
+      contentFit="contain"
+      onLoad={hideNativeSplash}
+      onError={({ error }) => {
+        console.warn("Could not load the splash image:", error);
+        hideNativeSplash();
+      }}
     />
   );
 
@@ -57,16 +73,7 @@ export function AnimatedSplashOverlay({ ready }: AnimatedSplashOverlayProps) {
       {image}
     </Animated.View>
   ) : (
-    <View
-      onLayout={() => {
-        if (nativeHidden) return;
-
-        SplashScreen.hideAsync().finally(() => {
-          setNativeHidden(true);
-        });
-      }}
-      style={styles.splashOverlay}
-    >
+    <View style={styles.splashOverlay}>
       {image}
     </View>
   );
@@ -74,12 +81,12 @@ export function AnimatedSplashOverlay({ ready }: AnimatedSplashOverlayProps) {
 
 const styles = StyleSheet.create({
   image: {
-    width: 76,
-    height: 71,
+    width: Platform.OS === "ios" ? 300 : 240,
+    height: Platform.OS === "ios" ? 300 : 240,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#208AEF",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1000,

@@ -3,7 +3,13 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, RefreshControl, ScrollView, SectionList, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  SectionList,
+  View,
+} from "react-native";
 
 import { AppScreen, AppText, Button } from "@/components/ui";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
@@ -124,7 +130,7 @@ export default function NotificationsScreen() {
       headerBackgroundColor={colors.background.surface}
       edges={["bottom"]}
     >
-      <StatusBar style="dark" backgroundColor={colors.background.surface} />
+      <StatusBar style="dark" />
       <View
         className="relative flex-row items-center justify-between border-b px-3"
         style={{
@@ -170,7 +176,9 @@ export default function NotificationsScreen() {
         >
           <AppText
             variant="label-sm"
-            color={unreadCount === 0 ? colors.text.secondary : colors.primary.DEFAULT}
+            color={
+              unreadCount === 0 ? colors.text.secondary : colors.primary.DEFAULT
+            }
             align="right"
           >
             {t("notifications.markAllRead")}
@@ -221,7 +229,11 @@ export default function NotificationsScreen() {
       ) : isError ? (
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingHorizontal: spacing.s6 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            paddingHorizontal: spacing.s6,
+          }}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}

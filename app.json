@@ -4,13 +4,13 @@
     "slug": "takwira-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/takwira-app-icon.png",
     "scheme": "takwira",
     "userInterfaceStyle": "light",
     "supportsRTL": true,
     "ios": {
       "bundleIdentifier": "com.takwirateamsteam.takwiramobile",
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/takwira-app-icon.png",
       "infoPlist": {
         "CFBundleLocalizations": [
           "fr",
@@ -23,10 +23,9 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#123D32",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/images/takwira-adaptive-foreground.png",
+        "monochromeImage": "./assets/images/takwira-adaptive-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.takwirateamsteam.takwiramobile"
@@ -34,16 +33,19 @@
     "web": {
       "bundler": "metro",
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/takwira-favicon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#123D32",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#ffffff",
+          "image": "./assets/images/takwira-splash.png",
+          "imageWidth": 240,
+          "ios": {
+            "imageWidth": 300
+          }
         }
       ],
       "expo-font",
@@ -57,7 +59,14 @@
           ]
         }
       ],
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/takwira-notification.png",
+          "color": "#123D32",
+          "defaultChannel": "default"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
