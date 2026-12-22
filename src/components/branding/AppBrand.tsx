@@ -10,7 +10,7 @@ interface AppBrandProps {
 }
 
 export default function AppBrand({
-  logoSize = 48,
+  logoSize = 40,
   textVariant = "headline-lg",
 }: AppBrandProps) {
   const { i18n } = useTranslation();
@@ -26,7 +26,6 @@ export default function AppBrand({
         style={{
           width: logoSize,
           height: logoSize,
-          borderRadius: 12,
         }}
         resizeMode="contain"
         accessibilityLabel={appName}
